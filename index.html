@@ -1,0 +1,946 @@
+<!-- test --><!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f8fc">
+<meta name="description" content="문장을 만들고, 고치고, 연결하며 하나의 문단까지. 기초를 배운 한국어 학습자를 위한 게임형 문장·문단 연습 웹">
+<title>말잇공방 · 문장에서 문단까지</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+:root{
+  --bg:#f6f8fc; --panel:#ffffff; --ink:#1b2033; --sub:#5b6275; --mute:#8a90a2; --line:#e4e8f0;
+  --blue:#3a6df0; --blue-bg:#eaf0ff;
+  --red:#ec5050; --red-bg:#fff0ef;
+  --green:#1fa35c; --green-bg:#e8f7ee;
+  --purple:#7a5af5; --purple-bg:#f1edff;
+  --yellow:#ffb020; --yellow-bg:#fff7e3;
+  --c:var(--blue); --c-bg:var(--blue-bg);
+  --radius:18px; --shadow:0 2px 10px rgba(30,40,80,.06),0 1px 2px rgba(30,40,80,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;word-break:keep-all}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,.card:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+/* header */
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+header .wrap{display:flex;align-items:center;gap:28px;height:60px}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.5px;display:flex;align-items:center;gap:8px}
+.logo i{display:inline-flex;gap:3px}
+.logo i b{width:9px;height:9px;border-radius:50%;background:var(--ink);display:block}
+nav{display:flex;gap:4px}
+nav button{padding:8px 12px;border-radius:10px;font-size:15px;color:var(--sub);font-weight:600}
+nav button.on{color:var(--ink);background:var(--bg)}
+nav button:hover{color:var(--ink)}
+
+/* home */
+.hero{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:24px;padding:40px 0 28px}
+.hero h1{font-size:clamp(28px,4.2vw,42px);line-height:1.25;letter-spacing:-1px;margin:0 0 12px;font-weight:800}
+.hero p{margin:0;color:var(--sub);font-size:17px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:5px 12px;border-radius:99px;background:var(--yellow-bg);color:#a36a00;margin-bottom:14px}
+.hero-art{display:flex;justify-content:center}
+.hero-art svg{width:100%;max-width:440px;height:auto}
+.hero-art .gear{transform-box:fill-box;transform-origin:center;animation:spin 12s linear infinite}
+.hero-art .gear.rev{animation-direction:reverse;animation-duration:8s}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.hero-art .gear{animation:none}}
+.ws-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.ws{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;text-align:left;transition:transform .15s,box-shadow .15s;border:1px solid var(--line)}
+.ws:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(30,40,80,.10)}
+.ws .pv{background:var(--c-bg);min-height:150px;padding:38px 14px 14px;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px}
+.ws .num{position:absolute;top:10px;left:14px;font-weight:800;color:var(--c);font-size:13px}
+.ws .pv .chip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;background:#fff;border-radius:8px;padding:4px 9px;font-size:12px;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.ws .pv .row{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.ws .body{padding:16px 16px 14px;display:flex;flex-direction:column;flex:1}
+.ws h3{margin:0 0 6px;font-size:18px}
+.ws .body p{margin:0 0 14px;color:var(--sub);font-size:14px;flex:1}
+.ws .foot{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--mute)}
+.arrow{width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+.stats{margin:20px 0 40px;background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line);padding:18px 22px;display:grid;grid-template-columns:1.6fr 1fr 1fr auto;gap:16px;align-items:center}
+.stats .t b{display:block;font-size:16px}
+.stats .t span{font-size:13px;color:var(--mute)}
+.stat{display:flex;flex-direction:column}
+.stat small{color:var(--mute);font-size:12px}
+.stat strong{font-size:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 18px;border-radius:12px;font-weight:700;font-size:15px;transition:filter .15s,transform .05s}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--c);color:#fff}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--c);color:var(--c)}
+.btn.dark{background:var(--ink);color:#fff}
+.btn[disabled]{opacity:.45;pointer-events:none}
+
+/* activity */
+.act{padding:24px 0 40px}
+.act-top{display:flex;align-items:flex-start;gap:16px;margin-bottom:18px}
+.back{width:40px;height:40px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:18px;flex:none}
+.badge{display:inline-flex;gap:6px;align-items:center;background:var(--c-bg);color:var(--c);font-weight:800;font-size:13px;padding:4px 10px;border-radius:99px;margin-bottom:6px}
+.act-top h2{margin:0;font-size:clamp(20px,3vw,26px);letter-spacing:-.5px}
+.act-top p{margin:2px 0 0;color:var(--sub);font-size:15px}
+.prog{margin-left:auto;min-width:130px;text-align:right;flex:none}
+.prog b{font-size:15px}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--c);border-radius:99px;transition:width .3s}
+.stage{display:grid;grid-template-columns:1fr 240px;gap:16px}
+.panel{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line);padding:22px}
+.label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--sub);margin-bottom:12px}
+.label .dot{width:22px;height:22px;border-radius:7px;background:var(--c-bg);color:var(--c);display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+.hintbox{background:var(--yellow-bg);border-radius:var(--radius);padding:18px;border:1px solid #ffe4a6;align-self:start}
+.hintbox h4{margin:0 0 6px;font-size:15px;display:flex;gap:6px;align-items:center}
+.hintbox p{margin:0;font-size:14px;color:#6b5420}
+.hintbox .btn{margin-top:10px;width:100%;background:#fff;border:1.5px solid #ffd679;color:#8a5a00;padding:8px}
+
+.slots{display:flex;flex-wrap:wrap;gap:10px;min-height:66px;padding:14px;border-radius:14px;background:var(--bg);border:2px dashed var(--line)}
+.slot{min-width:92px;height:56px;border-radius:12px;border:2px dashed #c9d0de;display:flex;align-items:center;justify-content:center;color:#b6bdcc;font-size:22px;background:#fff;transition:border-color .15s,background .15s}
+.slot.hover{border-color:var(--c);background:var(--c-bg)}
+.slot.filled{border:0;background:none}
+.pool{display:flex;flex-wrap:wrap;gap:10px;min-height:66px;padding:14px;border-radius:14px;margin-top:14px;transition:background .15s}
+.pool.hover{background:var(--c-bg)}
+.card{user-select:none;-webkit-user-select:none;touch-action:none;padding:0 18px;height:56px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;background:#fff;border:2px solid var(--line);font-weight:700;font-size:19px;color:var(--ink);box-shadow:0 2px 0 #dfe4ee;cursor:grab;transition:border-color .15s,transform .1s}
+.card:hover{border-color:var(--c)}
+.card.in{border-color:var(--c);background:var(--c-bg)}
+.card.ghost{position:fixed;z-index:100;pointer-events:none;box-shadow:0 12px 28px rgba(30,40,80,.25);transform:rotate(-2deg) scale(1.05);border-color:var(--c)}
+.card.dragging{opacity:.3}
+
+.sentence{font-size:clamp(20px,2.8vw,26px);font-weight:700;text-align:center;line-height:2;padding:18px 6px}
+.tok{display:inline-block;padding:0 6px;margin:0 2px;border-radius:8px;border-bottom:3px solid transparent;transition:background .15s}
+.tok:hover{background:var(--red-bg)}
+.tok.sel{background:var(--red-bg);border-bottom-color:var(--red);color:var(--red)}
+.tok.fixed{background:var(--green-bg);border-bottom-color:var(--green);color:var(--green)}
+.tok.nope{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.opt{padding:14px 10px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:700;font-size:18px;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--c)}
+.opt.on{border-color:var(--c);background:var(--c-bg);color:var(--c)}
+.waiting{color:var(--mute);font-size:14px;text-align:center;padding:16px;background:var(--bg);border-radius:12px}
+
+.bridge{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+.sbox{background:var(--bg);border-radius:14px;padding:18px 14px;text-align:center;font-weight:700;font-size:clamp(16px,2.2vw,20px)}
+.gap{min-width:110px;height:56px;border-radius:12px;border:2px dashed var(--c);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--c);font-size:19px;background:#fff;padding:0 12px}
+.gap.set{border-style:solid;background:var(--c-bg)}
+
+.plist{display:flex;flex-direction:column;gap:10px}
+.pitem{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 12px 12px 14px;user-select:none;-webkit-user-select:none;touch-action:none;cursor:grab;transition:border-color .15s,box-shadow .15s}
+.pitem:hover{border-color:var(--c)}
+.pitem .n{width:28px;height:28px;border-radius:50%;background:var(--c-bg);color:var(--c);font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;font-size:14px}
+.pitem .tx{flex:1;font-weight:600;font-size:17px}
+.pitem .mv{display:flex;flex-direction:column;gap:2px}
+.pitem .mv button{width:30px;height:22px;border-radius:6px;background:var(--bg);font-size:11px;color:var(--sub)}
+.pitem .mv button:hover{background:var(--c-bg);color:var(--c)}
+.pitem .grip{color:#c0c6d4;font-size:18px;letter-spacing:-3px}
+.pitem.drag{box-shadow:0 12px 28px rgba(30,40,80,.2);border-color:var(--c);position:relative;z-index:5}
+.pitem.ok{border-color:var(--green);background:var(--green-bg)}
+.pitem .role{font-size:12px;font-weight:700;color:var(--green);background:#fff;border-radius:99px;padding:2px 8px;flex:none}
+
+.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.fb{margin-top:16px;border-radius:14px;padding:14px 16px;display:none;gap:12px;align-items:flex-start;font-size:15px}
+.fb.show{display:flex;animation:pop .25s}
+.fb.good{background:var(--green-bg);color:#11643a}
+.fb.bad{background:var(--red-bg);color:#a12a2a}
+.fb.info{background:var(--bg);color:var(--sub)}
+.fb .ic{font-size:22px;line-height:1}
+.fb b{display:block;font-size:16px;margin-bottom:2px}
+@keyframes pop{from{transform:scale(.97);opacity:0}to{transform:none;opacity:1}}
+
+/* result */
+.res{padding:30px 0 50px;max-width:760px;margin:0 auto}
+.res-head{text-align:center;margin-bottom:22px}
+.res-head h2{font-size:28px;margin:6px 0}
+.res-head p{color:var(--sub);margin:0;font-size:17px}
+.ring{width:130px;height:130px;margin:0 auto 10px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800}
+.ring span{width:104px;height:104px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center}
+.rrow{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;box-shadow:var(--shadow)}
+.rrow .ico{width:40px;height:40px;border-radius:12px;background:var(--c-bg);color:var(--c);font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.rrow .nm{flex:1;font-weight:700}
+.rrow .nm small{display:block;font-weight:500;color:var(--mute);font-size:13px}
+.rrow .sc{font-weight:800;font-size:20px;min-width:62px;text-align:right}
+.rrow .mini{width:110px}
+.res-actions{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+.note{font-size:12px;color:var(--mute);text-align:center;margin:30px 0 20px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:200}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.hidden{display:none!important}
+
+@media (max-width:900px){
+  .ws-grid{grid-template-columns:repeat(2,1fr)}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stats .t{grid-column:1/-1}
+  .stats .btn{grid-column:1/-1}
+  .stage{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .hero{grid-template-columns:1fr;padding-top:26px}
+  .hero-art{display:none}
+  nav button{padding:8px 8px;font-size:14px}
+  header .wrap{gap:12px}
+  .act-top{flex-wrap:wrap}
+  .act-top>div{min-width:0;flex:1 1 200px}
+  .prog{margin-left:0;text-align:left;flex:0 0 100%;min-width:0}
+  .bridge{grid-template-columns:1fr}
+  .gap{margin:0 auto}
+  .opts{grid-template-columns:1fr}
+  .card{font-size:17px;height:50px;padding:0 14px}
+  .slot{min-width:70px;height:50px}
+  .rrow .mini{display:none}
+}
+@media (max-width:420px){.ws-grid{grid-template-columns:1fr}}
+.ws .types{display:flex;flex-wrap:wrap;gap:4px;margin:-6px 0 12px}
+.ws .types span{font-size:11px;font-weight:700;color:var(--c);background:var(--c-bg);padding:2px 8px;border-radius:99px}
+.pill{font-size:12px;font-weight:700;color:#a36a00;background:var(--yellow-bg);padding:2px 8px;border-radius:99px;margin-left:4px}
+.opts.one{grid-template-columns:1fr}
+.opt.long{text-align:left;font-size:17px;padding:14px 16px}
+.sbox.empty{border:2px dashed var(--c);background:#fff;color:var(--c);font-size:22px}
+.pitem.pick{width:100%;text-align:left;cursor:pointer;touch-action:auto}
+.pitem.sel{border-color:var(--c);background:var(--c-bg)}
+.pitem.cut{border-color:var(--red);background:var(--red-bg)}
+.pitem.cut .tx{text-decoration:line-through;text-decoration-color:var(--red);color:#a12a2a}
+.pitem.cut .role{color:var(--red)}
+.pitem.plain .role{color:var(--sub)}
+@media (max-width:640px){.bridge .sbox.empty{min-height:56px}}
+.ico-svg{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-.2em}
+.fb .ic .ico-svg{width:24px;height:24px;vertical-align:0}
+.label .dot .ico-svg{width:14px;height:14px;vertical-align:0}
+.hintbox h4 .ico-svg{color:#d99300}
+.pill .ico-svg{width:13px;height:13px;vertical-align:-2px}
+.modal{position:fixed;inset:0;background:rgba(20,25,45,.45);display:flex;align-items:center;justify-content:center;z-index:300;padding:20px;animation:pop .15s}
+.modal-box{background:#fff;border-radius:18px;padding:24px;max-width:380px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.2)}
+.modal-box h3{margin:0 0 6px;font-size:19px}
+.modal-box p{margin:0 0 20px;color:var(--sub);font-size:15px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end}
+.btn.danger{background:var(--red);color:#fff}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="logo"><i><b></b><b></b></i>말잇공방</div>
+    <nav>
+      <button data-go="home" class="on">홈</button>
+      <button data-go="result">내 기록</button>
+    </nav>
+  </div>
+</header>
+
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== 문항 은행 ===================== */
+const WS = {
+  assemble:{
+    no:"01", name:"문장 조립소", color:"blue",
+    desc:"낱말 카드를 한국어 어순에 맞게 배열해요. 조사가 틀린 방해 카드도 숨어 있어요.",
+    std:"학습 포인트: 한국어 어순 · 조사",
+    types:{
+      order:{label:"낱말 배열", title:"낱말을 알맞은 순서로 배열해 보세요.", sub:"카드를 끌어 빈칸에 놓거나, 카드를 눌러 차례대로 넣어요."},
+      extra:{label:"방해 카드", title:"필요한 낱말만 골라 문장을 완성해 보세요.", sub:"카드 하나는 이 문장에 맞지 않아요. 알맞은 카드만 빈칸에 놓아요."}
+    },
+    items:[
+      {type:"order", words:["저는","도서관에서","책을","읽어요."],
+       answers:[["저는","도서관에서","책을","읽어요."],["도서관에서","저는","책을","읽어요."]],
+       hint:"한국어는 '누가 → 어디에서 → 무엇을 → 동사' 순서예요. 동사는 문장 맨 끝에 와요.",
+       explain:"누가(저는) · 어디에서(도서관에서) · 무엇을(책을) · 동사(읽어요.) 순서예요. 한국어는 동사가 맨 끝에 와요."},
+      {type:"order", words:["민수 씨는","아침에","커피를","마셔요."],
+       answers:[["민수 씨는","아침에","커피를","마셔요."],["아침에","민수 씨는","커피를","마셔요."]],
+       hint:"'마셔요'는 동사예요. 동사는 어디에 와요? '언제(아침에)'는 앞쪽에 와요.",
+       explain:"누가(민수 씨는) · 언제(아침에) · 무엇을(커피를) · 동사(마셔요.) 순서예요."},
+      {type:"order", words:["우리는","주말에","친구와","영화를","봤어요."],
+       answers:[["우리는","주말에","친구와","영화를","봤어요."],["주말에","우리는","친구와","영화를","봤어요."],["우리는","친구와","주말에","영화를","봤어요."]],
+       hint:"누가 → 언제 → 누구와 → 무엇을 → 동사 순서로 놓아 보세요.",
+       explain:"누가(우리는) · 언제(주말에) · 누구와(친구와) · 무엇을(영화를) · 동사(봤어요.)가 모두 있는 문장이에요."},
+      {type:"order", words:["저는","매운","음식을","좋아해요."],
+       answers:[["저는","매운","음식을","좋아해요."]],
+       hint:"'매운'은 무엇을 꾸며 줘요? 꾸며 주는 말은 꾸밈을 받는 말 바로 앞에 와요.",
+       explain:"'매운'이 '음식을' 바로 앞에서 음식을 꾸며 줘요. 꾸며 주는 말은 명사 앞에 와요."},
+      {type:"order", words:["동생이","공원에서","강아지와","놀아요."],
+       answers:[["동생이","공원에서","강아지와","놀아요."],["공원에서","동생이","강아지와","놀아요."],["동생이","강아지와","공원에서","놀아요."]],
+       hint:"'놀아요'는 동사예요. 누가 놀아요? 어디에서 놀아요?",
+       explain:"누가(동생이) · 어디에서(공원에서) · 누구와(강아지와) · 동사(놀아요.) 순서예요."},
+      {type:"order", words:["어머니께서","부엌에서","맛있는","김치찌개를","만드세요."],
+       answers:[["어머니께서","부엌에서","맛있는","김치찌개를","만드세요."],["부엌에서","어머니께서","맛있는","김치찌개를","만드세요."]],
+       hint:"'맛있는'은 무엇을 꾸며 줘요? 동사 '만드세요'는 맨 끝에 와요.",
+       explain:"'맛있는'이 '김치찌개를' 앞에서 꾸며 주고, 동사 '만드세요'가 맨 끝에 왔어요."},
+      {type:"extra", words:["저는","식당에서","밥을","먹어요."], distractor:"식당에",
+       answers:[["저는","식당에서","밥을","먹어요."],["식당에서","저는","밥을","먹어요."]],
+       hint:"식당에서 밥을 '먹어요'. 어떤 행동을 하는 장소 뒤에는 '에'를 써요, '에서'를 써요?",
+       explain:"행동을 하는 장소 뒤에는 '에서'를 써요. '에'는 가는 곳(학교에 가요)이나 있는 곳(집에 있어요) 뒤에 써요."},
+      {type:"extra", words:["어제","저는","친구를","만났어요."], distractor:"만날 거예요.",
+       answers:[["어제","저는","친구를","만났어요."],["저는","어제","친구를","만났어요."]],
+       hint:"'어제'는 과거예요. 과거와 어울리는 동사는 무엇이에요?",
+       explain:"'어제'는 과거이므로 '만날 거예요(미래)'가 아니라 '만났어요(과거)'와 함께 써요."},
+      {type:"extra", words:["제","동생이","사과를","먹어요."], distractor:"사과가",
+       answers:[["제","동생이","사과를","먹어요."]],
+       hint:"동생이 '무엇을' 먹어요? '을/를'과 '이/가'를 구별해 보세요.",
+       explain:"먹는 것(목적어) 뒤에는 '을/를'을 써요. 그래서 '사과가'가 아니라 '사과를'이 맞아요."},
+      {type:"extra", words:["내일","저는","부산에","갈 거예요."], distractor:"갔어요.",
+       answers:[["내일","저는","부산에","갈 거예요."],["저는","내일","부산에","갈 거예요."]],
+       hint:"'내일'은 미래예요. 미래와 어울리는 동사는 무엇이에요?",
+       explain:"'내일'은 미래이므로 '갔어요(과거)'가 아니라 '갈 거예요(미래)'와 함께 써요."}
+    ]
+  },
+  repair:{
+    no:"02", name:"문장 수리소", color:"red",
+    desc:"시제, 높임말, 조사, 짝을 이루는 말까지 어색한 부분을 찾아 고쳐요.",
+    std:"학습 포인트: 시제 · 높임말 · 조사 · 짝을 이루는 말",
+    types:{
+      time:{label:"시제"}, honor:{label:"높임말"}, josa:{label:"조사"}, pair:{label:"짝을 이루는 말"}
+    },
+    common:{title:"어색하거나 틀린 부분을 고쳐 보세요.", sub:"① 어색한 부분을 누르고 ② 고쳐 쓸 표현을 골라요."},
+    items:[
+      {type:"time", tokens:["어제","저는","영화를","볼 거예요."], err:3, options:["봤어요.","봐요.","볼 거예요."], ans:0,
+       hint:"'어제'는 과거예요. 동사의 시제가 맞아요?",
+       explain:"'어제'는 과거이므로 동사도 '봤어요'처럼 과거 시제(-았/었어요)로 써요."},
+      {type:"time", tokens:["내일","우리는","바다에","갔어요."], err:3, options:["갈 거예요.","갔어요.","가고 있었어요."], ans:0,
+       hint:"'내일'은 미래예요. 미래의 일은 어떻게 말해요?",
+       explain:"'내일'은 미래이므로 '갈 거예요'처럼 미래 표현(-(으)ㄹ 거예요)을 써요."},
+      {type:"honor", tokens:["할머니께서","우리 집에","왔어요."], err:2, options:["오셨어요.","왔어요.","와라."], ans:0,
+       hint:"'할머니께서'의 '께서'는 높임말이에요. 동사도 높여야 해요.",
+       explain:"'께서'로 높인 분에게는 동사도 '오셨어요'처럼 '-(으)시-'를 넣어 높여요."},
+      {type:"honor", tokens:["선생님,","이름이","뭐야?"], err:2, options:["뭐예요?","뭐야?","뭐니?"], ans:0,
+       hint:"선생님께 말해요. 친구에게 쓰는 말과 선생님께 쓰는 말이 같아요?",
+       explain:"'뭐야?'는 친구에게 쓰는 반말이에요. 선생님처럼 윗사람에게는 '뭐예요?'처럼 존댓말을 써요."},
+      {type:"honor", tokens:["저는","선생님에게","선물을","드렸어요."], err:1, options:["선생님께","선생님에게","선생님이"], ans:0,
+       hint:"'드렸어요'는 높임말이에요. 선물을 받는 분도 높여야 해요.",
+       explain:"높여야 할 분에게 무엇을 드릴 때는 '에게' 대신 '께'를 써요."},
+      {type:"josa", tokens:["저는","도서관에","공부해요."], err:1, options:["도서관에서","도서관에","도서관을"], ans:0,
+       hint:"도서관에서 '공부해요'. 행동을 하는 장소 뒤에는 무엇을 써요?",
+       explain:"행동을 하는 장소 뒤에는 '에서'를 써요. '에'는 가는 곳이나 있는 곳 뒤에 써요."},
+      {type:"josa", tokens:["저는","친구를","편지를","썼어요."], err:1, options:["친구에게","친구를","친구가"], ans:0,
+       hint:"편지를 누구에게 썼어요? 받는 사람 뒤에는 무엇을 써요?",
+       explain:"편지를 받는 사람 뒤에는 '에게'를 써요. '을/를'은 '편지를'처럼 무엇을 썼는지에 붙어요."},
+      {type:"josa", tokens:["오늘은","날씨를","정말","좋아요."], err:1, options:["날씨가","날씨를","날씨에"], ans:0,
+       hint:"'좋아요'는 형용사예요. 무엇이 좋아요?",
+       explain:"형용사(좋아요, 예뻐요, 추워요) 앞에서 무엇이 좋은지 말할 때는 '이/가'를 써요."},
+      {type:"pair", tokens:["저는","수영을","전혀","해요."], err:3, options:["못 해요.","해요.","잘해요."], ans:0,
+       hint:"'전혀'는 어떤 말과 함께 써요?",
+       explain:"'전혀'는 '안', '못', '없어요'처럼 부정하는 말과 함께 써요."},
+      {type:"pair", tokens:["저는","오늘","늦었어요.","왜냐하면","늦잠을","잤어요."], err:5, options:["잤기 때문이에요.","잤어요.","자서요."], ans:0,
+       hint:"'왜냐하면'으로 시작하면 문장 끝은 어떻게 돼요?",
+       explain:"'왜냐하면'은 '-기 때문이에요'와 짝을 이루어 이유를 말해요."}
+    ]
+  },
+  bridge:{
+    no:"03", name:"접속어 다리놓기", color:"green",
+    desc:"두 문장의 관계를 생각해 '그리고, 그래서, 하지만…'으로 다리를 놓거나, 이어질 문장을 골라요.",
+    std:"학습 포인트: 그리고 · 그래서 · 하지만 · 그러나 · 그런데 · 왜냐하면 · 예를 들어",
+    types:{
+      connector:{label:"접속어 고르기", title:"두 문장 사이에 알맞은 말을 골라 보세요.", sub:"앞뒤 문장의 뜻을 생각하며 알맞은 다리를 놓아요."},
+      next:{label:"뒤 문장 고르기", title:"접속어 뒤에 이어질 알맞은 문장을 골라 보세요.", sub:"접속어를 보고 두 문장의 관계를 생각해요."}
+    },
+    items:[
+      {type:"connector", a:"비가 많이 왔어요.", b:"축구 경기는 계속했어요.", options:["하지만","그래서","그리고"], ans:0,
+       hint:"비가 많이 오면 보통 경기를 해요, 안 해요? 그런데 실제로는 어떻게 됐어요?",
+       explain:"비가 오면 경기를 안 할 것 같지만, 뒤 문장은 반대예요. 앞뒤 내용이 반대일 때 '하지만'을 써요."},
+      {type:"connector", a:"아침에 늦게 일어났어요.", b:"수업에 늦었어요.", options:["그래서","하지만","예를 들어"], ans:0,
+       hint:"늦게 일어난 것이 늦은 이유예요?",
+       explain:"늦게 일어나서(이유) 수업에 늦었어요(결과). 이유와 결과를 이을 때 '그래서'를 써요."},
+      {type:"connector", a:"민수 씨는 축구를 좋아해요.", b:"야구도 좋아해요.", options:["그리고","하지만","그래서"], ans:0,
+       hint:"'야구도'의 '도'를 보세요. 비슷한 내용을 더해요?",
+       explain:"좋아하는 운동을 하나 더 말해요. 비슷한 내용을 더할 때 '그리고'를 써요."},
+      {type:"connector", a:"오늘은 우산을 가져왔어요.", b:"오후에 비가 온다고 했기 때문이에요.", options:["왜냐하면","그래서","하지만"], ans:0,
+       hint:"뒤 문장이 '-기 때문이에요'로 끝나요. 뒤 문장은 무엇을 말해요?",
+       explain:"뒤 문장이 우산을 가져온 이유예요. 이유를 뒤에서 말할 때 '왜냐하면'을 쓰고 '-기 때문이에요'로 끝내요."},
+      {type:"connector", a:"이 가방은 아주 예뻐요.", b:"너무 비싸서 살 수 없어요.", options:["그러나","그래서","그리고"], ans:0,
+       hint:"앞 문장은 좋은 점이에요, 나쁜 점이에요? 뒤 문장은요?",
+       explain:"'예뻐요'는 좋은 점, '비싸요'는 나쁜 점으로 반대예요. '그러나'는 '하지만'과 뜻이 같고, 글에서 많이 써요."},
+      {type:"connector", a:"한국에는 맛있는 음식이 많아요.", b:"김치찌개, 불고기, 비빔밥이 있어요.", options:["예를 들어","하지만","그래서"], ans:0,
+       hint:"뒤 문장의 음식들은 앞 문장의 '맛있는 음식'과 어떤 관계예요?",
+       explain:"뒤 문장이 맛있는 음식의 예를 보여 줘요. 예를 들 때 '예를 들어'를 써요."},
+      {type:"next", a:"시험 공부를 열심히 했어요.", conn:"하지만",
+       options:["시험을 잘 못 봤어요.","시험을 아주 잘 봤어요.","도서관에서 공부했어요."], ans:0,
+       hint:"'하지만' 뒤에는 앞 내용과 반대되는 일이 와요. 열심히 공부하면 보통 어떻게 될까요?",
+       explain:"열심히 공부해서 잘 볼 것 같았지만 결과는 반대였어요. '하지만'은 기대와 반대되는 내용을 이어요."},
+      {type:"next", a:"어젯밤에 눈이 많이 왔어요.", conn:"그래서",
+       options:["오늘 아침에 길이 미끄러웠어요.","날씨가 아주 더웠어요.","저는 여름을 좋아해요."], ans:0,
+       hint:"'그래서' 뒤에는 앞 일의 결과가 와요. 눈이 많이 오면 어떻게 돼요?",
+       explain:"눈이 많이 와서(이유) 길이 미끄러웠어요(결과). '그래서'는 이유와 결과를 이어요."},
+      {type:"next", a:"저는 김밥을 좋아해요.", conn:"그리고",
+       options:["떡볶이도 좋아해요.","김밥을 싫어해요.","어제 김밥을 먹었기 때문이에요."], ans:0,
+       hint:"'그리고' 뒤에는 비슷한 내용이 더해져요.",
+       explain:"좋아하는 음식을 하나 더 말했어요. '그리고'는 비슷한 내용을 이어요."},
+      {type:"next", a:"저는 오늘 우산이 없었어요.", conn:"그런데",
+       options:["갑자기 비가 많이 왔어요.","저는 우산이 없었어요.","그래서 우산을 샀어요."], ans:0,
+       hint:"'그런데'는 이야기가 다른 쪽으로 가거나 생각하지 못한 일이 생길 때 써요.",
+       explain:"우산이 없는데 생각하지 못한 비가 왔어요. '그런데'는 새로운 일이나 뜻밖의 일을 이어요."}
+    ]
+  },
+  puzzle:{
+    no:"04", name:"문단 퍼즐", color:"purple",
+    desc:"문장 카드를 배열해 문단을 만들고, 중심 문장과 어울리지 않는 문장을 찾아요.",
+    std:"학습 포인트: 중심 문장 · 뒷받침 문장 · 문단의 흐름",
+    types:{
+      order:{label:"문단 배열", title:"문장을 알맞은 순서로 배열해 문단을 완성해 보세요.", sub:"카드를 위아래로 끌거나 ▲▼ 버튼으로 순서를 바꿔요."},
+      odd:{label:"어울리지 않는 문장", title:"문단에 어울리지 않는 문장을 찾아보세요.", sub:"이야기의 주제와 관계없는 문장 하나를 눌러요."},
+      main:{label:"중심 문장 찾기", title:"이 문단의 중심 문장을 찾아보세요.", sub:"다른 문장들을 모두 묶어서 말하는 문장 하나를 눌러요."}
+    },
+    items:[
+      {type:"order", lines:["안녕하세요? 저는 마리아예요.","저는 스페인에서 왔어요.","지금 서울에서 한국어를 공부해요.","만나서 반갑습니다."],
+       roles:["인사·이름","나라","하는 일","끝인사"],
+       hint:"자기소개는 보통 '인사·이름 → 나라 → 하는 일 → 끝인사' 순서예요.",
+       explain:"인사와 이름 → 나라 → 지금 하는 일 → 끝인사 순서의 자기소개 문단이에요."},
+      {type:"order", lines:["저는 아침 7시에 일어나요.","먼저 세수를 하고 아침을 먹어요.","그다음에 지하철을 타고 학교에 가요.","수업이 끝나면 친구와 점심을 먹어요."],
+       roles:["시작","먼저","그다음에","끝나면"],
+       hint:"하루 일과를 시간 순서대로 놓아 보세요. '먼저', '그다음에', '끝나면'이 힌트예요.",
+       explain:"일어나기 → 세수와 아침 → 학교 가기 → 점심, 시간 순서로 이어진 문단이에요."},
+      {type:"order", lines:["일회용품은 쓰기 편리해요.","하지만 쓰레기가 많이 생겨요.","이 쓰레기는 환경을 오염시켜요.","그래서 일회용품을 줄여야 해요."],
+       roles:["소개","문제점","결과","해결"],
+       hint:"'하지만', '이 쓰레기는', '그래서'는 앞 문장이 있어야 쓸 수 있어요. 이런 말이 없는 문장을 먼저 찾아보세요.",
+       explain:"소개 → 문제점 → 결과 → 해결 순서예요. 접속어가 문장과 문장의 관계를 알려 줘요."},
+      {type:"order", lines:["서울에는 구경할 곳이 많아요.","먼저 경복궁에서 한국의 옛날 궁궐을 볼 수 있어요.","그리고 명동에서 쇼핑을 할 수 있어요.","마지막으로 남산타워에서 서울의 야경을 볼 수 있어요."],
+       roles:["중심 문장","뒷받침 ①","뒷받침 ②","뒷받침 ③"],
+       hint:"'먼저 → 그리고 → 마지막으로' 순서를 찾아보세요. 이 문장들은 무엇을 설명해요?",
+       explain:"중심 문장 '서울에는 구경할 곳이 많아요' 뒤에 구경할 곳 세 곳이 순서대로 나와요."},
+      {type:"order", lines:["라면을 끓이는 방법은 간단해요.","먼저 냄비에 물을 넣고 끓여요.","물이 끓으면 면과 수프를 넣어요.","4분 후에 불을 끄면 완성이에요."],
+       roles:["중심 문장","1단계","2단계","3단계"],
+       hint:"요리하는 순서대로 놓아 보세요. '먼저', '물이 끓으면', '4분 후에'가 힌트예요.",
+       explain:"중심 문장 뒤에 물 끓이기 → 면 넣기 → 불 끄기 순서로 방법을 설명했어요."},
+      {type:"odd", lines:["우리 동네에는 편리한 곳이 많아요.","집 앞에 큰 마트가 있어요.","어제 저는 감기에 걸렸어요.","그리고 지하철역도 가까워요."], target:2,
+       hint:"이 문단의 주제는 '우리 동네의 편리한 곳'이에요. 주제와 관계없는 문장은 무엇이에요?",
+       explain:"감기에 걸린 이야기는 동네의 편리한 곳과 관계가 없어요. 문단에는 주제와 관계있는 문장만 써요."},
+      {type:"odd", lines:["한국의 봄은 아름다워요.","3월이 되면 날씨가 따뜻해져요.","4월에는 여기저기에 벚꽃이 피어요.","겨울에는 스키를 탈 수 있어요."], target:3,
+       hint:"이 문단은 어느 계절 이야기예요?",
+       explain:"이 문단은 한국의 봄 이야기예요. 겨울 스키 이야기는 주제와 맞지 않아요."},
+      {type:"odd", lines:["운동을 하면 건강에 좋아요.","몸이 튼튼해지고 병에 잘 안 걸려요.","제 동생은 고양이를 좋아해요.","또 스트레스도 줄일 수 있어요."], target:2,
+       hint:"모든 문장이 '운동의 좋은 점'과 관계있어요? 하나씩 확인해 보세요.",
+       explain:"고양이 이야기는 운동의 좋은 점과 관계가 없어요."},
+      {type:"main", lines:["한국 음식은 종류가 아주 많아요.","밥과 함께 먹는 반찬이 많아요.","국과 찌개도 여러 가지가 있어요.","떡이나 한과 같은 간식도 있어요."], target:0,
+       hint:"반찬, 국과 찌개, 간식을 모두 묶어서 한 문장으로 말하면 무엇이에요?",
+       explain:"'한국 음식은 종류가 아주 많아요'가 중심 문장이에요. 반찬·국·간식은 그 예예요."},
+      {type:"main", lines:["한국어를 잘하려면 여러 방법으로 공부하는 것이 좋아요.","한국 드라마를 보면 듣기 실력이 늘어요.","한국 친구와 이야기하면 말하기 연습을 할 수 있어요.","한국어 책을 읽으면 새 단어를 많이 배울 수 있어요."], target:0,
+       hint:"드라마, 친구와 이야기하기, 책 읽기는 모두 무엇의 예예요?",
+       explain:"'여러 방법으로 공부하는 것이 좋아요'가 중심 문장이고, 나머지는 그 방법의 예예요."}
+    ]
+  }
+};
+const ORDER = ["assemble","repair","bridge","puzzle"];
+const COLORS = {blue:["#3a6df0","#eaf0ff"],red:["#ec5050","#fff0ef"],green:["#1fa35c","#e8f7ee"],purple:["#7a5af5","#f1edff"]};
+const PER_RUN = 6;
+
+/* ===================== 아이콘 (이모지 대신 SVG) ===================== */
+const IC={
+  bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>',
+  chart:'<path d="M3 21h18"/><path d="M6 17v-6M11 17V5M16 17v-9"/>',
+  shuffle:'<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',
+  undo:'<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  good:'<circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-6.5"/>',
+  bad:'<circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 16.5v.5"/>',
+  info:'<circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7.5v.5"/>',
+  home:'<path d="M3 11 12 3l9 8"/><path d="M5 9.5V21h14V9.5"/>',
+  warn:'<path d="M12 3 2 20.5h20z"/><path d="M12 10v4.5M12 17.5v.5"/>',
+  pencil:'<path d="M4 20h4L20 8l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  grid:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  swap:'<path d="M4 8h15l-3.5-3.5M20 16H5l3.5 3.5"/>',
+  bridge:'<path d="M3 17c3-7 15-7 18 0"/><path d="M3 17h18M8 13v4M12 11.5V17M16 13v4"/>',
+  list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5"/>',
+  cursor:'<path d="M5 3l14 7-6.5 2L10 19z"/>'
+};
+const ic=n=>`<svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+
+/* ===================== 상태 =====================
+   record.last[ws] = [{i, ok}]  가장 최근에 푼 5문제 결과
+   record.wrong[ws] = [i, ...]  아직 다시 맞히지 못한 문제 */
+const STORE_KEY = "malit-gongbang-v2";
+let record = load();
+let run = null;
+function blankRecord(){ const r={last:{},wrong:{},solved:0,correct:0}; ORDER.forEach(k=>{r.last[k]=[];r.wrong[k]=[];}); return r; }
+function load(){
+  try{ const r=JSON.parse(localStorage.getItem(STORE_KEY)); if(r&&r.last&&r.wrong&&ORDER.every(k=>Array.isArray(r.last[k])&&Array.isArray(r.wrong[k]))){ r.solved=r.solved||0; r.correct=r.correct||0; return r; } }catch(e){}
+  return blankRecord();
+}
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(record)); }catch(e){} }
+
+/* ===================== 유틸 ===================== */
+const $ = (s,el=document)=>el.querySelector(s);
+const app = $("#app");
+const esc = s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function shuffleNot(a, bad){ let s,n=0; do{ s=shuffle(a); n++; }while(bad(s)&&n<30); return s; }
+function setColor(el,color){ const [c,bg]=COLORS[color]; el.style.setProperty("--c",c); el.style.setProperty("--c-bg",bg); }
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove("show"),1800); }
+/* 페이지 안 확인창 (브라우저 confirm 창이 막힌 화면에서도 작동) */
+function ask(title,text,okLabel,onOk,danger){
+  closeAsk();
+  const m=document.createElement("div"); m.className="modal"; m.id="modal";
+  m.innerHTML=`<div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="mTitle"><h3 id="mTitle">${esc(title)}</h3><p>${esc(text)}</p><div class="modal-actions"><button class="btn ghost" id="mNo">취소</button><button class="btn ${danger?"danger":"dark"}" id="mOk">${esc(okLabel)}</button></div></div>`;
+  document.body.appendChild(m);
+  m.addEventListener("click",e=>{ if(e.target===m) closeAsk(); });
+  $("#mNo").onclick=closeAsk;
+  $("#mOk").onclick=()=>{ closeAsk(); onOk(); };
+  $("#mNo").focus();
+}
+function closeAsk(){ const m=$("#modal"); if(m) m.remove(); }
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeAsk(); });
+function setNav(v){ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===v)); }
+function cur(){ const {ws,i}=run.list[run.pos]; return {ws,i,w:WS[ws],item:WS[ws].items[i]}; }
+function typeInfo(w,item){ const t=w.types[item.type]||{}; return {label:t.label||"", title:t.title||w.common.title, sub:t.sub||w.common.sub}; }
+function wsScore(k){ const l=record.last[k]; return {done:l.length, ok:l.filter(x=>x.ok).length, total:PER_RUN}; }
+function totals(){ let done=0,ok=0,fin=0; ORDER.forEach(k=>{const s=wsScore(k);done+=s.done;ok+=s.ok;if(s.done>=PER_RUN)fin++;}); return {done,ok,total:PER_RUN*ORDER.length,fin}; }
+function wrongCount(){ return ORDER.reduce((n,k)=>n+record.wrong[k].length,0); }
+
+/* 유형이 골고루 섞이도록 무작위로 5문제 뽑기 */
+function pickItems(ws){
+  const items=WS[ws].items, byType={};
+  items.forEach((it,i)=>(byType[it.type]=byType[it.type]||[]).push(i));
+  const chosen=Object.values(byType).map(ids=>ids[Math.floor(Math.random()*ids.length)]);
+  const rest=shuffle(items.map((_,i)=>i).filter(i=>!chosen.includes(i)));
+  return shuffle(chosen.concat(rest).slice(0,PER_RUN)).map(i=>({ws,i}));
+}
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{ b.dataset.go==="home"?home():result(); });
+
+/* ===================== 메인 ===================== */
+function preview(k){
+  if(k==="assemble") return `<div class="row"><span class="chip">책을</span><span class="chip">저는</span><span class="chip">읽어요.</span></div><div class="row"><span class="chip" style="color:var(--c)">도서관에서 ${ic("cursor")}</span></div>`;
+  if(k==="repair") return `<span class="chip">어제 영화를 <u style="text-decoration-color:var(--c);text-decoration-thickness:2px">볼 거예요</u>.</span><div class="row"><span class="chip" style="color:var(--c)">${ic("pencil")} 봤어요</span></div>`;
+  if(k==="bridge") return `<span class="chip">비가 많이 왔어요.</span><span class="chip" style="color:var(--c)">⟵ ? ⟶</span><span class="chip">경기는 계속했어요.</span>`;
+  return `<div style="display:flex;flex-direction:column;gap:4px;width:100%">${["① 안녕하세요?","② 저는 마리아예요.","③ 만나서 반갑습니다."].map(t=>`<span class="chip" style="text-align:left">${t}</span>`).join("")}</div>`;
+}
+function home(){
+  run=null; setNav("home"); window.scrollTo(0,0);
+  const t=totals(), wc=wrongCount();
+  app.innerHTML=`
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <span class="tag">한국어 학습자 · 게임형 학습</span>
+        <h1>문장을 만들고, 고치고,<br>연결하며 하나의 문단까지.</h1>
+        <p>기초 문법과 단어를 배웠다면, 이제 네 가지 공방에서 문장과 문단을 직접 만들어 보세요. 공방에 들어갈 때마다 새로운 문제 ${PER_RUN}개가 무작위로 나와요.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 440 290" xmlns="http://www.w3.org/2000/svg">
+          <defs><pattern id="peg" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="2.2" fill="#dfe4ee"/></pattern></defs>
+          <g class="gear"><circle cx="396" cy="44" r="17" fill="none" stroke="#b6bdcc" stroke-width="9" stroke-dasharray="6 4.7"/><circle cx="396" cy="44" r="11" fill="none" stroke="#b6bdcc" stroke-width="5"/></g>
+          <g class="gear rev"><circle cx="424" cy="78" r="10" fill="none" stroke="#cfd5e1" stroke-width="7" stroke-dasharray="4.5 3.4"/><circle cx="424" cy="78" r="5" fill="none" stroke="#cfd5e1" stroke-width="3"/></g>
+          <rect x="36" y="62" width="356" height="150" rx="16" fill="#fff" stroke="#e4e8f0" stroke-width="2"/>
+          <rect x="36" y="62" width="356" height="150" rx="16" fill="url(#peg)"/>
+          <line x1="186" y1="6" x2="198" y2="40" stroke="#8a90a2" stroke-width="2"/><line x1="254" y1="6" x2="242" y2="40" stroke="#8a90a2" stroke-width="2"/>
+          <circle cx="186" cy="6" r="3" fill="#8a90a2"/><circle cx="254" cy="6" r="3" fill="#8a90a2"/>
+          <rect x="164" y="36" width="112" height="38" rx="9" fill="#1b2033"/>
+          <text x="220" y="61" text-anchor="middle" fill="#fff" font-size="17" font-weight="800" font-family="Pretendard Variable, Pretendard, sans-serif">말잇공방</text>
+          <!-- 망치 (조립소) -->
+          <circle cx="98" cy="88" r="3" fill="#b6bdcc"/>
+          <rect x="93" y="100" width="11" height="84" rx="5" fill="#d19a5e"/>
+          <rect x="72" y="90" width="54" height="22" rx="6" fill="#3a6df0"/><rect x="72" y="90" width="12" height="22" rx="4" fill="#2c56c9"/>
+          <!-- 렌치 (수리소) -->
+          <circle cx="162" cy="86" r="3" fill="#b6bdcc"/>
+          <rect x="155" y="104" width="14" height="72" rx="7" fill="#ec5050"/>
+          <circle cx="162" cy="102" r="17" fill="#ec5050"/><rect x="155" y="82" width="14" height="19" rx="3" fill="#fff"/>
+          <circle cx="162" cy="180" r="11" fill="#ec5050"/><circle cx="162" cy="180" r="5" fill="#fff"/>
+          <!-- 드라이버 (다리놓기) -->
+          <circle cx="230" cy="88" r="3" fill="#b6bdcc"/>
+          <rect x="220" y="96" width="20" height="50" rx="9" fill="#1fa35c"/>
+          <rect x="225" y="104" width="3" height="34" rx="1.5" fill="#57c287"/><rect x="232" y="104" width="3" height="34" rx="1.5" fill="#57c287"/>
+          <rect x="227" y="146" width="6" height="40" fill="#9aa3b5"/><path d="M227 186h6l-3 9z" fill="#9aa3b5"/>
+          <!-- 자와 삼각자 (문단 퍼즐) -->
+          <circle cx="292" cy="86" r="3" fill="#b6bdcc"/>
+          <rect x="280" y="94" width="26" height="104" rx="4" fill="#7a5af5"/>
+          <g stroke="#fff" stroke-width="2"><line x1="280" y1="108" x2="292" y2="108"/><line x1="280" y1="122" x2="288" y2="122"/><line x1="280" y1="136" x2="292" y2="136"/><line x1="280" y1="150" x2="288" y2="150"/><line x1="280" y1="164" x2="292" y2="164"/><line x1="280" y1="178" x2="288" y2="178"/></g>
+          <path d="M330 96 V188 H376 Z" fill="none" stroke="#7a5af5" stroke-width="9" stroke-linejoin="round"/>
+          <!-- 작업대와 공구함 -->
+          <rect x="300" y="190" width="96" height="30" rx="5" fill="#ffb020"/><rect x="300" y="200" width="96" height="5" fill="#e39a12"/>
+          <rect x="333" y="180" width="30" height="14" rx="6" fill="none" stroke="#c58410" stroke-width="5"/>
+          <rect x="66" y="198" width="46" height="22" rx="4" fill="#e4e8f0"/><rect x="72" y="204" width="8" height="10" rx="2" fill="#b6bdcc"/><rect x="86" y="204" width="8" height="10" rx="2" fill="#b6bdcc"/><rect x="100" y="204" width="6" height="10" rx="2" fill="#b6bdcc"/>
+          <rect x="16" y="218" width="408" height="18" rx="6" fill="#d19a5e"/><rect x="16" y="232" width="408" height="7" rx="3" fill="#a87445"/>
+          <rect x="44" y="238" width="16" height="48" rx="3" fill="#a87445"/><rect x="380" y="238" width="16" height="48" rx="3" fill="#a87445"/>
+        </svg>
+      </div>
+    </section>
+    <section class="ws-grid">
+      ${ORDER.map(k=>{const w=WS[k],s=wsScore(k);return `
+      <button class="ws" data-ws="${k}" data-color="${w.color}">
+        <div class="pv"><span class="num">${w.no}</span>${preview(k)}</div>
+        <div class="body">
+          <h3>${w.name}</h3>
+          <p>${w.desc}</p>
+          <div class="types">${Object.values(w.types).map(t=>`<span>${t.label}</span>`).join("")}</div>
+          <div class="foot"><span>${s.done?`최근 ${s.ok} / ${s.done} 정답`:`랜덤 ${PER_RUN}문제`}</span><span class="arrow">→</span></div>
+        </div>
+      </button>`}).join("")}
+    </section>
+    <section class="stats" data-color="blue">
+      <div class="t"><b>${ic("chart")} 나의 학습 기록</b><span>${wc?`다시 풀 문제가 ${wc}개 있어요.`:"공방을 풀면 이곳에 기록이 쌓여요."}</span></div>
+      <div class="stat"><small>푼 문제</small><strong>${record.solved}문제</strong></div>
+      <div class="stat"><small>정답률</small><strong>${record.solved?Math.round(record.correct/record.solved*100):0}%</strong></div>
+      <button class="btn ghost" id="toResult">결과 보기</button>
+    </section>
+    <p class="note">문제 은행 ${ORDER.reduce((n,k)=>n+WS[k].items.length,0)}문항 · 기초 문법과 어휘를 배운 초급 한국어 학습자 대상</p>
+  </div>`;
+  app.querySelectorAll("[data-color]").forEach(el=>setColor(el,el.dataset.color));
+  app.querySelectorAll(".ws").forEach(b=>b.onclick=()=>startRun(pickItems(b.dataset.ws),"normal"));
+  $("#toResult").onclick=result;
+}
+
+/* ===================== 활동 공통 ===================== */
+function startRun(list,mode){
+  run={list,pos:0,mode};
+  if(mode==="normal") record.last[list[0].ws]=[], save();
+  renderQ();
+}
+function renderQ(){
+  const {ws,w,item}=cur(), ti=typeInfo(w,item);
+  run.firstTry=true; run.st={};
+  setNav(""); window.scrollTo(0,0);
+  const n=run.list.length, p=run.pos+1;
+  app.innerHTML=`
+  <div class="wrap act">
+    <div class="act-top">
+      <button class="back" id="back" aria-label="홈으로">←</button>
+      <div>
+        <span class="badge">${w.no} ${w.name}${ti.label?` · ${ti.label}`:""}${run.mode==="review"?" · 다시 풀기":""}</span>
+        <h2>${ti.title}</h2>
+        <p>${ti.sub}</p>
+      </div>
+      <div class="prog"><b>${p} / ${n}</b><div class="bar"><i style="width:${(p-1)/n*100}%"></i></div></div>
+    </div>
+    <div class="stage">
+      <div class="panel">
+        <div id="work"></div>
+        <div class="fb" id="fb" role="status" aria-live="polite"></div>
+        <div class="actions" id="actions"></div>
+      </div>
+      <aside class="hintbox">
+        <h4>${ic("bulb")} 힌트</h4>
+        <p id="hintText" class="hidden">${esc(item.hint)}</p>
+        <button class="btn" id="hintBtn">힌트 보기</button>
+      </aside>
+    </div>
+    <p class="note">${w.std}</p>
+  </div>`;
+  setColor(app.firstElementChild,w.color);
+  $("#back").onclick=()=>ask("공방을 나갈까요?","지금까지 푼 문제는 기록에 남아요.","나가기",home);
+  $("#hintBtn").onclick=showHint;
+  RENDER[ws](item);
+  setActions("play");
+}
+function showHint(){ $("#hintText").classList.remove("hidden"); $("#hintBtn").classList.add("hidden"); }
+function setActions(state){
+  const {ws,item}=cur(), a=$("#actions");
+  const shuffleLabel=(ws==="assemble"||(ws==="puzzle"&&item.type==="order"))?`${ic("shuffle")} 다시 섞기`:`${ic("undo")} 다시 풀기`;
+  if(state==="play"){
+    a.innerHTML=`<button class="btn ghost" id="reset">${shuffleLabel}</button><button class="btn primary" id="check">${ic("check")} 정답 확인</button>`;
+    $("#reset").onclick=()=>{ hideFb(); RENDER[ws](item); };
+    $("#check").onclick=check;
+  }else if(state==="wrong"){
+    a.innerHTML=`<button class="btn ghost" id="reveal">정답 보기</button><button class="btn primary" id="retry">다시 도전</button>`;
+    $("#retry").onclick=()=>{ hideFb(); run.st.locked=false; setActions("play"); };
+    $("#reveal").onclick=()=>{ run.st.locked=true; REVEAL[ws](item); fb("info","정답을 확인해요",item.explain+" 이 문제는 ‘틀린 문제’에 모아 둘게요."); setActions("done"); };
+  }else{
+    const last=run.pos===run.list.length-1;
+    a.innerHTML=`<button class="btn primary" id="next">${last?"결과 보기 →":"다음 문제 →"}</button>`;
+    $("#next").onclick=next; $("#next").focus();
+  }
+}
+function fb(kind,title,text){
+  const el=$("#fb"); el.className="fb show "+kind;
+  el.innerHTML=`<span class="ic">${ic(kind==="good"?"good":kind==="bad"?"bad":"info")}</span><div><b>${esc(title)}</b>${esc(text)}</div>`;
+}
+function hideFb(){ const el=$("#fb"); if(el) el.className="fb"; }
+function mark(ok){ // 첫 시도 결과를 기록
+  const {ws,i}=cur(), wr=record.wrong[ws];
+  if(run.mode==="normal") record.last[ws].push({i,ok});
+  record.solved++; if(ok) record.correct++;
+  if(ok){ const k=wr.indexOf(i); if(k>-1) wr.splice(k,1); }
+  else if(!wr.includes(i)) wr.push(i);
+  save();
+}
+function check(){
+  const {ws,item}=cur();
+  const r=CHECK[ws](item);
+  if(r.incomplete){ fb("info","아직 다 하지 않았어요",r.incomplete); return; }
+  if(run.firstTry) mark(r.ok);
+  if(r.ok){
+    fb("good",run.firstTry?"정답이에요!":"잘 고쳤어요! 스스로 해냈어요.",item.explain);
+    run.st.locked=true; SOLVED[ws](item); setActions("done");
+    $(".bar i").style.width=((run.pos+1)/run.list.length*100)+"%";
+  }else{
+    fb("bad","조금 더 생각해 볼까요?",r.msg+" 힌트를 보고 다시 도전해 보세요.");
+    run.st.locked=true; showHint(); setActions("wrong");
+  }
+  run.firstTry=false;
+}
+function next(){ if(run.pos<run.list.length-1){ run.pos++; renderQ(); } else result(); }
+
+const RENDER={}, CHECK={}, SOLVED={}, REVEAL={};
+
+/* ===================== 01 문장 조립소 ===================== */
+RENDER.assemble=item=>{
+  const st=run.st;
+  const all=item.words.concat(item.distractor?[item.distractor]:[]);
+  st.cards=all.map((w,id)=>({id,w}));
+  st.slots=Array(item.words.length).fill(null);
+  st.pool=shuffleNot(st.cards.map(c=>c.id),s=>s.slice(0,item.words.length).every((v,k)=>all[v]===item.answers[0][k]));
+  st.locked=false;
+  $("#work").innerHTML=`<div class="label"><span class="dot">${ic("pencil")}</span>문장 완성 칸</div><div class="slots" id="slots"></div>
+    <div class="label" style="margin-top:16px"><span class="dot">${ic("grid")}</span>낱말 카드${item.distractor?` <span class="pill">${ic("warn")} 1장은 쓰지 않아요</span>`:""}</div><div class="pool" id="pool"></div>`;
+  drawAssemble();
+};
+function cardEl(c,inSlot){ return `<div class="card${inSlot?" in":""}" tabindex="0" role="button" data-id="${c.id}" aria-label="${esc(c.w)}">${esc(c.w)}</div>`; }
+function drawAssemble(){
+  const st=run.st;
+  $("#slots").innerHTML=st.slots.map((id,k)=>`<div class="slot${id!==null?" filled":""}" data-slot="${k}">${id!==null?cardEl(st.cards[id],true):"+"}</div>`).join("");
+  $("#pool").innerHTML=st.pool.map(id=>cardEl(st.cards[id],false)).join("")||`<span style="color:var(--mute);font-size:14px;align-self:center">모든 카드를 놓았어요. ‘정답 확인’을 눌러 보세요.</span>`;
+  app.querySelectorAll("#work .card").forEach(bindCard);
+}
+function moveCard(id,target){
+  const st=run.st; if(st.locked) return;
+  const from=st.slots.indexOf(id);
+  if(target==="pool"){ if(from>-1){ st.slots[from]=null; st.pool.push(id); } }
+  else{
+    const occ=st.slots[target];
+    if(from>-1) st.slots[from]=occ; else { st.pool=st.pool.filter(x=>x!==id); if(occ!==null) st.pool.push(occ); }
+    st.slots[target]=id;
+  }
+  hideFb(); drawAssemble();
+}
+function tapCard(id){
+  const st=run.st;
+  if(st.slots.includes(id)) moveCard(id,"pool");
+  else{ const e=st.slots.indexOf(null); if(e>-1) moveCard(id,e); else toast("빈칸이 없어요. 바꿀 카드를 먼저 빼 주세요."); }
+}
+function bindCard(el){
+  const id=+el.dataset.id;
+  el.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); tapCard(id); } });
+  el.addEventListener("pointerdown",e=>{
+    if(run.st.locked) return;
+    e.preventDefault();
+    const sx=e.clientX, sy=e.clientY, rect=el.getBoundingClientRect(), ox=sx-rect.left, oy=sy-rect.top;
+    let ghost=null, over=null;
+    const findTarget=(x,y)=>{ const t=document.elementFromPoint(x,y); return t&&(t.closest(".slot")||t.closest(".pool")); };
+    const mv=ev=>{
+      if(!ghost){ if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<6) return;
+        ghost=el.cloneNode(true); ghost.classList.add("ghost"); ghost.style.width=rect.width+"px"; document.body.appendChild(ghost); el.classList.add("dragging"); }
+      ghost.style.left=(ev.clientX-ox)+"px"; ghost.style.top=(ev.clientY-oy)+"px";
+      const t=findTarget(ev.clientX,ev.clientY);
+      if(over!==t){ over&&over.classList.remove("hover"); over=t; over&&over.classList.add("hover"); }
+    };
+    const up=ev=>{
+      window.removeEventListener("pointermove",mv); window.removeEventListener("pointerup",up); window.removeEventListener("pointercancel",up);
+      over&&over.classList.remove("hover");
+      if(!ghost){ tapCard(id); return; }
+      ghost.remove(); el.classList.remove("dragging");
+      const t=findTarget(ev.clientX,ev.clientY);
+      if(t&&t.classList.contains("slot")) moveCard(id,+t.dataset.slot);
+      else if(t&&t.classList.contains("pool")) moveCard(id,"pool");
+    };
+    window.addEventListener("pointermove",mv); window.addEventListener("pointerup",up); window.addEventListener("pointercancel",up);
+  });
+}
+CHECK.assemble=item=>{
+  const st=run.st;
+  if(st.slots.includes(null)) return {incomplete:"빈칸에 낱말 카드를 모두 놓아 주세요."};
+  const words=st.slots.map(id=>st.cards[id].w);
+  if(item.answers.some(a=>a.every((w,k)=>w===words[k]))) return {ok:true};
+  if(item.distractor&&words.includes(item.distractor)) return {ok:false,msg:`'${item.distractor}' 카드는 이 문장에 어울리지 않아요.`};
+  const pred=item.words[item.words.length-1];
+  return {ok:false,msg: words[words.length-1]!==pred ? `한국어 문장의 끝에는 동사나 형용사(${pred.replace(".","")})가 와요.` : "문장의 끝은 맞았어요! 나머지 낱말의 순서를 다시 살펴보세요."};
+};
+SOLVED.assemble=()=>{};
+REVEAL.assemble=item=>{
+  const st=run.st;
+  st.slots=item.answers[0].map(w=>item.words.indexOf(w));
+  st.pool=st.cards.map(c=>c.id).filter(id=>!st.slots.includes(id));
+  drawAssemble();
+};
+
+/* ===================== 02 문장 수리소 ===================== */
+RENDER.repair=item=>{
+  const st=run.st; st.picked=false; st.choice=null; st.locked=false;
+  st.order=shuffle(item.options.map((_,j)=>j));
+  $("#work").innerHTML=`<div class="label"><span class="dot">${ic("pencil")}</span>고칠 문장 <span style="font-weight:500;color:var(--mute)">— 어색한 부분을 눌러 보세요</span></div>
+    <div class="sentence" id="sent">${item.tokens.map((t,k)=>`<button class="tok" data-k="${k}">${esc(t)}</button>`).join(" ")}</div>
+    <div class="label"><span class="dot">${ic("swap")}</span>고쳐 쓸 표현</div>
+    <div id="optsArea"><div class="waiting">먼저 문장에서 어색한 부분을 눌러 주세요.</div></div>`;
+  app.querySelectorAll(".tok").forEach(b=>b.onclick=()=>{
+    if(st.locked||st.picked) return;
+    const k=+b.dataset.k;
+    if(k!==item.err){
+      b.classList.remove("nope"); void b.offsetWidth; b.classList.add("nope");
+      fb("info","이 부분은 자연스러워요","다른 곳을 살펴보세요. 앞뒤 말과 서로 어울리는지 하나씩 확인해 보세요.");
+      return;
+    }
+    hideFb(); openRepairOpts(item);
+  });
+};
+function openRepairOpts(item){
+  const st=run.st;
+  st.picked=true; app.querySelector(`.tok[data-k="${item.err}"]`).classList.add("sel");
+    $("#optsArea").innerHTML=`<div class="opts">${st.order.map(j=>`<button class="opt" data-j="${j}">${esc(item.options[j])}</button>`).join("")}</div>`;
+    app.querySelectorAll(".opt").forEach(o=>o.onclick=()=>{
+      if(st.locked) return;
+      st.choice=+o.dataset.j; app.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x===o));
+      app.querySelector(`.tok[data-k="${item.err}"]`).textContent=item.options[st.choice];
+      hideFb();
+    });
+}
+CHECK.repair=item=>{
+  const st=run.st;
+  if(!st.picked) return {incomplete:"문장에서 어색한 부분을 먼저 눌러 주세요."};
+  if(st.choice===null) return {incomplete:"고쳐 쓸 표현을 골라 주세요."};
+  if(st.choice===item.ans) return {ok:true};
+  return {ok:false,msg:item.options[st.choice]===item.tokens[item.err]?"고치기 전과 같은 표현을 골랐어요.":`'${item.options[st.choice].replace(/[.?]$/,"")}'(으)로 고쳐도 문장이 아직 어색해요.`};
+};
+SOLVED.repair=item=>{ const t=app.querySelector(`.tok[data-k="${item.err}"]`); t.classList.remove("sel"); t.classList.add("fixed"); };
+REVEAL.repair=item=>{
+  const st=run.st;
+  if(!st.picked) openRepairOpts(item);
+  st.choice=item.ans;
+  app.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",+x.dataset.j===item.ans));
+  const t=app.querySelector(`.tok[data-k="${item.err}"]`); t.textContent=item.options[item.ans]; t.classList.remove("sel"); t.classList.add("fixed");
+};
+
+/* ===================== 03 접속어 다리놓기 ===================== */
+RENDER.bridge=item=>{
+  const st=run.st; st.choice=null; st.locked=false;
+  st.order=shuffle(item.options.map((_,j)=>j));
+  const isNext=item.type==="next";
+  $("#work").innerHTML=`<div class="label"><span class="dot">${ic("bridge")}</span>문장 연결하기</div>
+    <div class="bridge">${isNext
+      ? `<div class="sbox">${esc(item.a)}</div><div class="gap set fixedconn">${esc(item.conn)}</div><div class="sbox empty" id="slotB">?</div>`
+      : `<div class="sbox">${esc(item.a)}</div><div class="gap" id="gap">?</div><div class="sbox">${esc(item.b)}</div>`}</div>
+    <div class="label" style="margin-top:20px"><span class="dot">${ic("grid")}</span>${isNext?"이어질 문장 고르기":"접속어 고르기"}</div>
+    <div class="opts${isNext?" one":""}">${st.order.map(j=>`<button class="opt${isNext?" long":""}" data-j="${j}">${esc(item.options[j])}</button>`).join("")}</div>`;
+  app.querySelectorAll(".opt").forEach(o=>o.onclick=()=>{ if(!st.locked) chooseBridge(item,+o.dataset.j); });
+};
+function chooseBridge(item,j){
+  const st=run.st; st.choice=j;
+  app.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",+x.dataset.j===j));
+  if(item.type==="next"){ const b=$("#slotB"); b.textContent=item.options[j]; b.classList.remove("empty"); }
+  else{ const g=$("#gap"); g.textContent=item.options[j]; g.classList.add("set"); }
+  hideFb();
+}
+const CONN_WHY={"그러나":"'그러나'는 앞뒤 내용이 반대일 때 써요.","하지만":"'하지만'은 앞뒤 내용이 반대일 때 써요.","그래서":"'그래서'는 앞 내용이 뒤 내용의 까닭일 때 써요.","그리고":"'그리고'는 비슷한 내용을 나란히 덧붙일 때 써요.","왜냐하면":"'왜냐하면'은 뒤에서 까닭을 밝힐 때 써요.","예를 들어":"'예를 들어'는 앞 내용의 예를 들 때 써요.","그런데":"'그런데'는 이야기를 다른 방향으로 바꿀 때 써요."};
+CHECK.bridge=item=>{
+  const st=run.st;
+  if(st.choice===null) return {incomplete:item.type==="next"?"이어질 문장을 골라 주세요.":"두 문장 사이에 놓을 접속어를 골라 주세요."};
+  if(st.choice===item.ans) return {ok:true};
+  if(item.type==="next") return {ok:false,msg:`${CONN_WHY[item.conn]||""} 고른 문장이 '${item.conn}' 뒤에 오면 자연스러운지 소리 내어 읽어 보세요.`};
+  return {ok:false,msg:`${CONN_WHY[item.options[st.choice]]||""} 두 문장이 정말 그런 관계인지 살펴보세요.`};
+};
+SOLVED.bridge=()=>{};
+REVEAL.bridge=item=>chooseBridge(item,item.ans);
+
+/* ===================== 04 문단 퍼즐 ===================== */
+RENDER.puzzle=item=>{
+  const st=run.st; st.locked=false; st.sel=null;
+  if(item.type==="order"){
+    st.order=shuffleNot(item.lines.map((_,k)=>k),s=>s.every((v,k)=>v===k));
+    $("#work").innerHTML=`<div class="label"><span class="dot">${ic("list")}</span>문단 완성하기 <span style="font-weight:500;color:var(--mute)">— 끌어서 순서 바꾸기</span></div><div class="plist" id="plist"></div>`;
+    drawPuzzle();
+  }else{
+    st.order=shuffle(item.lines.map((_,k)=>k));
+    $("#work").innerHTML=`<div class="label"><span class="dot">${ic("list")}</span>${item.type==="odd"?"문단 고쳐 쓰기 — 빼야 할 문장 누르기":"문단 읽기 — 중심 문장 누르기"}</div><div class="plist" id="plist"></div>`;
+    drawPick(item);
+  }
+};
+function drawPick(item,done){
+  const st=run.st;
+  $("#plist").innerHTML=st.order.map((k,pos)=>{
+    let cls="pitem pick", role="";
+    if(done){
+      if(k===item.target){ cls+=item.type==="odd"?" cut":" ok"; role=item.type==="odd"?"빼야 할 문장":"중심 문장"; }
+      else { cls+=item.type==="odd"?" ok":" plain"; role=item.type==="odd"?"":"뒷받침 문장"; }
+    }else if(st.sel===k) cls+=" sel";
+    return `<button class="${cls}" data-k="${k}"><span class="n">${pos+1}</span><span class="tx">${esc(item.lines[k])}</span>${role?`<span class="role">${role}</span>`:""}</button>`;
+  }).join("");
+  if(done) return;
+  app.querySelectorAll(".pitem").forEach(el=>el.onclick=()=>{ if(st.locked) return; st.sel=+el.dataset.k; hideFb(); drawPick(item); });
+}
+function drawPuzzle(showRoles){
+  const st=run.st, {item}=cur();
+  $("#plist").innerHTML=st.order.map((k,pos)=>`
+    <div class="pitem${showRoles?" ok":""}" data-k="${k}">
+      <span class="n">${pos+1}</span><span class="tx">${esc(item.lines[k])}</span>
+      ${showRoles?`<span class="role">${esc(item.roles[k])}</span>`:`<span class="mv"><button data-up aria-label="위로">▲</button><button data-down aria-label="아래로">▼</button></span><span class="grip" aria-hidden="true">⋮⋮</span>`}
+    </div>`).join("");
+  if(showRoles) return;
+  app.querySelectorAll(".pitem").forEach((el,pos)=>{
+    el.querySelector("[data-up]").onclick=e=>{ e.stopPropagation(); swap(pos,pos-1); };
+    el.querySelector("[data-down]").onclick=e=>{ e.stopPropagation(); swap(pos,pos+1); };
+    el.addEventListener("pointerdown",e=>{
+      if(st.locked||e.target.closest("button")) return;
+      e.preventDefault();
+      const items=[...$("#plist").children], sy=e.clientY, h=el.getBoundingClientRect().height+10;
+      let moved=false, to=pos;
+      el.classList.add("drag");
+      const mv=ev=>{
+        const dy=ev.clientY-sy; if(Math.abs(dy)>4) moved=true;
+        el.style.transform=`translateY(${dy}px)`;
+        to=Math.max(0,Math.min(items.length-1,pos+Math.round(dy/h)));
+        items.forEach((o,j)=>{ if(o===el) return; let s=0; if(pos<to&&j>pos&&j<=to) s=-h; if(pos>to&&j<pos&&j>=to) s=h; o.style.transition="transform .15s"; o.style.transform=s?`translateY(${s}px)`:""; });
+      };
+      const up=()=>{
+        window.removeEventListener("pointermove",mv); window.removeEventListener("pointerup",up); window.removeEventListener("pointercancel",up);
+        if(moved&&to!==pos){ const [x]=st.order.splice(pos,1); st.order.splice(to,0,x); hideFb(); }
+        drawPuzzle();
+      };
+      window.addEventListener("pointermove",mv); window.addEventListener("pointerup",up); window.addEventListener("pointercancel",up);
+    });
+  });
+}
+function swap(a,b){ const st=run.st; if(st.locked||b<0||b>=st.order.length) return; [st.order[a],st.order[b]]=[st.order[b],st.order[a]]; hideFb(); drawPuzzle(); }
+CHECK.puzzle=item=>{
+  const st=run.st;
+  if(item.type==="order"){
+    const right=st.order.filter((v,k)=>v===k).length;
+    if(right===st.order.length) return {ok:true};
+    return {ok:false,msg:`${st.order.length}문장 중 ${right}문장이 제자리에 있어요.${st.order[0]!==0?" 맨 앞에는 이어 주는 말 없이 글 전체를 소개하는 문장이 와야 해요.":""}`};
+  }
+  if(st.sel===null) return {incomplete:item.type==="odd"?"빼야 할 문장 하나를 눌러 주세요.":"중심 문장 하나를 눌러 주세요."};
+  if(st.sel===item.target) return {ok:true};
+  return {ok:false,msg:item.type==="odd"?"고른 문장은 문단의 주제와 관계있어요.":"고른 문장은 예를 드는 뒷받침 문장이에요. 다른 문장들을 모두 묶는 문장을 찾아보세요."};
+};
+SOLVED.puzzle=item=>{ if(item.type==="order") drawPuzzle(true); else drawPick(item,true); };
+REVEAL.puzzle=item=>{
+  if(item.type==="order"){ run.st.order=item.lines.map((_,k)=>k); drawPuzzle(true); }
+  else drawPick(item,true);
+};
+
+/* ===================== 결과 ===================== */
+function result(){
+  run=null; setNav("result"); window.scrollTo(0,0);
+  const t=totals(), pct=t.done?Math.round(t.ok/t.done*100):0, wc=wrongCount();
+  const msg=!t.done?"아직 푼 문제가 없어요. 공방을 골라 시작해 보세요!"
+    :pct>=90?"훌륭해요! 문장에서 문단까지 척척 만들었어요."
+    :pct>=70?"잘했어요! 틀린 영역을 한 번 더 연습해 볼까요?"
+    :"괜찮아요. 힌트를 보며 다시 도전하면 실력이 쑥 자라요.";
+  app.innerHTML=`
+  <div class="wrap res">
+    <div class="res-head">
+      <div class="ring" style="background:conic-gradient(var(--blue) ${pct*3.6}deg, var(--line) 0)"><span>${pct}%</span></div>
+      <span class="badge" style="background:var(--blue-bg);color:var(--blue)">오늘의 공방 결과</span>
+      <h2>총 ${t.done}문제 중 ${t.ok}문제 정답</h2>
+      <p>${msg}</p>
+    </div>
+    ${ORDER.map(k=>{const w=WS[k],s=wsScore(k),miss=s.done-s.ok,perfect=s.done>=PER_RUN&&!miss;return `
+      <div class="rrow" data-color="${w.color}">
+        <span class="ico">${w.no}</span>
+        <span class="nm">${w.name}<small>${s.done===0?"아직 시작하지 않았어요":s.done<PER_RUN?`${s.done}문제 풀이 중`:miss?`${miss}문제를 더 연습해 보세요`:"모두 맞혔어요!"}</small></span>
+        <span class="mini"><span class="bar" style="margin:0"><i style="width:${s.ok/PER_RUN*100}%"></i></span></span>
+        <span class="sc">${s.done?`${s.ok} / ${PER_RUN}`:`- / ${PER_RUN}`}</span>
+        <button class="btn ${perfect?"ghost":"primary"}" data-ws="${k}" style="padding:8px 14px;font-size:14px">${s.done?"새 문제 풀기":"시작"}</button>
+      </div>`}).join("")}
+    <div class="res-actions">
+      <button class="btn ghost" id="home">${ic("home")} 홈으로</button>
+      <button class="btn dark" id="wrongBtn" ${wc?"":"disabled"}>틀린 문제 모아 풀기 (${wc})</button>
+      <button class="btn ghost" id="resetAll">기록 지우기</button>
+    </div>
+    <p class="note">‘새 문제 풀기’를 누르면 문제 은행에서 ${PER_RUN}문제가 새로 뽑혀요. 기록은 이 기기의 브라우저에만 저장돼요.</p>
+  </div>`;
+  app.querySelectorAll("[data-color]").forEach(el=>setColor(el,el.dataset.color));
+  app.querySelectorAll(".rrow .btn").forEach(b=>b.onclick=()=>startRun(pickItems(b.dataset.ws),"normal"));
+  $("#home").onclick=home;
+  $("#wrongBtn").onclick=()=>{ const list=[]; ORDER.forEach(k=>record.wrong[k].forEach(i=>list.push({ws:k,i}))); startRun(list,"review"); };
+  $("#resetAll").onclick=()=>ask("모든 학습 기록을 지울까요?","푼 문제 수, 정답률, 틀린 문제 목록이 모두 지워져요.","지우기",()=>{ record=blankRecord(); save(); result(); toast("기록을 지웠어요."); },true);
+}
+
+home();
+</script>
+</body>
+</html>
