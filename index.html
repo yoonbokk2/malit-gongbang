@@ -138,6 +138,15 @@ nav button:hover{color:var(--ink)}
 .pitem .role{font-size:12px;font-weight:700;color:var(--green);background:#fff;border-radius:99px;padding:2px 8px;flex:none}
 
 .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+#work{position:relative}
+#work>.label:first-child{padding-right:44px}
+.speak{position:absolute;top:-4px;right:0;width:36px;height:36px;border-radius:50%;background:var(--c-bg);color:var(--c);display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--c);cursor:pointer;animation:pop .25s;transition:transform .1s,filter .15s;z-index:2}
+.speak:hover{filter:brightness(.95)}
+.speak:active{transform:scale(.92)}
+.speak .ico-svg{width:19px;height:19px}
+.speak.on{background:var(--c);color:#fff}
+.speak.on .ico-svg path:not(:first-child){animation:wave 1s ease-in-out infinite}
+@keyframes wave{50%{opacity:.25}}
 .fb{margin-top:16px;border-radius:14px;padding:14px 16px;display:none;gap:12px;align-items:flex-start;font-size:15px}
 .fb.show{display:flex;animation:pop .25s}
 .fb.good{background:var(--green-bg);color:#11643a}
@@ -439,7 +448,8 @@ const IC={
   swap:'<path d="M4 8h15l-3.5-3.5M20 16H5l3.5 3.5"/>',
   bridge:'<path d="M3 17c3-7 15-7 18 0"/><path d="M3 17h18M8 13v4M12 11.5V17M16 13v4"/>',
   list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5"/>',
-  cursor:'<path d="M5 3l14 7-6.5 2L10 19z"/>'
+  cursor:'<path d="M5 3l14 7-6.5 2L10 19z"/>',
+  speaker:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a7.5 7.5 0 0 1 0 11"/>'
 };
 const ic=n=>`<svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 
@@ -614,6 +624,7 @@ function renderQ(){
     <p class="note">${w.std}</p>
   </div>`;
   setColor(app.firstElementChild,w.color);
+  stopSpeak();
   $("#back").onclick=()=>ask("공방을 나갈까요?","지금까지 푼 문제는 기록에 남아요.","나가기",home);
   $("#hintBtn").onclick=showHint;
   RENDER[ws](item);
@@ -635,6 +646,7 @@ function setActions(state){
     const last=run.pos===run.list.length-1;
     a.innerHTML=`<button class="btn primary" id="next">${last?"결과 보기 →":"다음 문제 →"}</button>`;
     $("#next").onclick=next; $("#next").focus();
+    showSpeaker();
   }
 }
 function fb(kind,title,text){
@@ -665,7 +677,7 @@ function check(){
   }
   run.firstTry=false;
 }
-function next(){ if(run.pos<run.list.length-1){ run.pos++; renderQ(); } else result(); }
+function next(){ stopSpeak(); if(run.pos<run.list.length-1){ run.pos++; renderQ(); } else result(); }
 
 const RENDER={}, CHECK={}, SOLVED={}, REVEAL={};
 
@@ -901,6 +913,71 @@ REVEAL.puzzle=item=>{
   if(item.type==="order"){ run.st.order=item.lines.map((_,k)=>k); drawPuzzle(true); }
   else drawPick(item,true);
 };
+
+/* ===================== 정답 문장 듣기 (TTS) ===================== */
+// 문제를 끝내면(맞히거나 정답 보기) 작업 칸 오른쪽 위에 작은 스피커가 생겨요.
+function answerText(){
+  const {ws,item}=cur(), st=run.st;
+  if(ws==="assemble"){
+    const ids=st.slots&&st.slots.every(v=>v!==null)?st.slots:item.answers[0].map(w=>item.words.indexOf(w));
+    return ids.map(id=>st.cards[id].w).join(" ");
+  }
+  if(ws==="repair") return item.tokens.map((t,k)=>k===item.err?item.options[item.ans]:t).join(" ");
+  if(ws==="bridge") return item.type==="next" ? `${item.a} ${item.conn} ${item.options[item.ans]}` : `${item.a} ${item.options[item.ans]} ${item.b}`;
+  if(ws==="puzzle") return item.lines.filter((_,k)=>!(item.type==="odd"&&k===item.target)).join(" ");
+  return "";
+}
+let koVoice=null;
+function pickVoice(){
+  if(!("speechSynthesis" in window)) return;
+  // 자연스러운 음성 우선: 엣지 뉴럴(Natural/Online) > 맥·아이폰 고음질(Premium/Enhanced) > 구글 > 유나·소라 > 기타(헤미 등 옛날 기계음)
+  const score=v=>{ const n=v.name;
+    if(/natural|online|neural/i.test(n)) return 100;
+    if(/premium|enhanced|향상|고품질/i.test(n)) return 90;
+    if(/google/i.test(n)) return 80;
+    if(/yuna|유나|sora|소라|jian|suhyun/i.test(n)) return 60;
+    if(/heami|헤미/i.test(n)) return 5;
+    return v.localService===false?40:20; };
+  const vs=speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang)).sort((a,b)=>score(b)-score(a));
+  koVoice=vs[0]||null;
+}
+if("speechSynthesis" in window){ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; }
+function stopSpeak(){ if(curAudio){ const a=curAudio; curAudio=null; a.pause(); } if("speechSynthesis" in window) speechSynthesis.cancel(); const b=$("#speak"); if(b) b.classList.remove("on"); }
+// 미리 만든 자연스러운 음성 파일(audio/<해시>.mp3)이 있으면 그걸 틀고, 없으면 브라우저 음성으로 읽어요.
+function textKey(t){ let h=0x811c9dc5; for(const b of new TextEncoder().encode(t)){ h^=b; h=Math.imul(h,0x01000193)>>>0; } return h.toString(16).padStart(8,"0"); }
+let curAudio=null;
+function speak(text,btn){
+  if(curAudio){ stopSpeak(); return; }
+  if(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending)){ stopSpeak(); return; }
+  const a=new Audio(`audio/${textKey(text)}.mp3`);
+  curAudio=a; btn.classList.add("on");
+  const done=()=>{ if(curAudio===a) curAudio=null; btn.classList.remove("on"); };
+  a.onended=done;
+  a.onerror=()=>{ if(curAudio!==a) return; curAudio=null; btn.classList.remove("on"); ttsSpeak(text,btn); };
+  a.play().catch(()=>{ if(curAudio===a){ curAudio=null; btn.classList.remove("on"); ttsSpeak(text,btn); } });
+}
+function ttsSpeak(text,btn){
+  if(!("speechSynthesis" in window)){ toast("이 브라우저는 음성 듣기를 지원하지 않아요."); return; }
+  pickVoice();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang="ko-KR"; u.rate=1; u.pitch=1;
+  if(koVoice) u.voice=koVoice;
+  else if(speechSynthesis.getVoices().length) toast("기기에 한국어 음성이 없으면 발음이 어색할 수 있어요.");
+  u.onstart=()=>btn.classList.add("on");
+  u.onend=u.onerror=()=>btn.classList.remove("on");
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+function showSpeaker(){
+  const work=$("#work"); if(!work||$("#speak")) return;
+  const text=answerText(); if(!text) return;
+  const b=document.createElement("button");
+  b.className="speak"; b.id="speak"; b.type="button";
+  b.setAttribute("aria-label","옳은 문장 듣기"); b.title="옳은 문장 듣기";
+  b.innerHTML=ic("speaker");
+  b.onclick=()=>speak(text,b);
+  work.appendChild(b);
+}
 
 /* ===================== 결과 ===================== */
 function result(){
