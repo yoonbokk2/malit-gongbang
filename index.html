@@ -139,7 +139,7 @@ nav button:hover{color:var(--ink)}
 
 .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 #work{position:relative}
-#work>.vtools+.label{padding-right:150px}
+#work>.vtools+.label{padding-right:230px}
 .vtools{position:absolute;top:-4px;right:0;display:flex;gap:6px;align-items:center;z-index:2;animation:pop .25s}
 .vrate{height:28px;padding:0 9px;border-radius:99px;border:1.5px solid var(--line);background:#fff;color:var(--sub);font-weight:800;font-size:12px;cursor:pointer;font-family:inherit;transition:all .15s}
 .vrate.slow{border-color:var(--c);color:var(--c);background:var(--c-bg)}
@@ -163,6 +163,34 @@ nav button:hover{color:var(--ink)}
 .say .heard{font-size:13px;color:var(--mute);margin-top:8px}
 .say .live{font-size:15px;color:var(--sub);display:flex;gap:8px;align-items:center}
 .say .live .dotrec{width:9px;height:9px;border-radius:50%;background:var(--red);animation:wave 1s infinite;flex:none}
+.vbtn{width:36px;height:36px;border-radius:50%;background:#fff;color:var(--c);display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--c);cursor:pointer;transition:transform .1s}
+.vbtn:active{transform:scale(.92)}
+.vbtn .ico-svg{width:18px;height:18px}
+.vbtn.on{background:var(--c);color:#fff}
+#work.dictating>*:not(.vtools):not(.panel2){filter:blur(7px);opacity:.55;pointer-events:none;user-select:none;transition:filter .25s}
+.panel2{margin-top:16px;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;animation:pop .25s}
+.panel2 .ph{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:var(--ink);margin-bottom:10px}
+.panel2 .ph .sub{font-weight:500;color:var(--mute);font-size:13px}
+.dict textarea{width:100%;min-height:64px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:17px;resize:vertical;outline:none;box-sizing:border-box}
+.dict textarea:focus{border-color:var(--c)}
+.dict .row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+.dict .row button{height:36px;padding:0 14px;border-radius:10px;font:inherit;font-weight:800;font-size:14px;cursor:pointer;border:1.5px solid var(--c);background:#fff;color:var(--c)}
+.dict .row button.pri{background:var(--c);color:#fff}
+.dict .dres{margin-top:12px}
+.dict .dres:empty{display:none}
+.dict .dtop{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.dict .dscore{font-size:26px;font-weight:900;line-height:1;color:var(--c)}
+.dict .dscore span{font-size:14px}
+.dict .dscore.mid{color:#d48a00}.dict .dscore.low{color:var(--red)}
+.dict .dmsg{font-weight:700;font-size:14px;color:var(--ink)}
+.dict .chars{font-size:18px;line-height:1.9;letter-spacing:.5px}
+.dict .chars .x{color:#c02626;background:var(--red-bg);border-radius:4px;text-decoration:underline wavy rgba(236,80,80,.6);text-underline-offset:4px}
+.dict .chars .o{color:#11643a}
+.dict .dnote{font-size:13px;color:var(--sub);margin-top:6px}
+.mean .langs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.mean .langs button{height:28px;padding:0 11px;border-radius:99px;border:1.5px solid var(--line);background:#fff;color:var(--sub);font:inherit;font-weight:700;font-size:12.5px;cursor:pointer}
+.mean .langs button.on{border-color:var(--c);background:var(--c-bg);color:var(--c)}
+.mean .txt{font-size:16px;line-height:1.7;color:var(--ink)}
 @media (max-width:560px){#work>.vtools+.label{padding-right:0}.vtools{position:static;justify-content:flex-end;margin:-6px 0 8px}}
 .speak{position:relative;width:36px;height:36px;border-radius:50%;background:var(--c-bg);color:var(--c);display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--c);cursor:pointer;transition:transform .1s,filter .15s}
 .speak:hover{filter:brightness(.95)}
@@ -473,6 +501,7 @@ const IC={
   bridge:'<path d="M3 17c3-7 15-7 18 0"/><path d="M3 17h18M8 13v4M12 11.5V17M16 13v4"/>',
   list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5"/>',
   cursor:'<path d="M5 3l14 7-6.5 2L10 19z"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"/>',
   mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/>',
   speaker:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a7.5 7.5 0 0 1 0 11"/>'
 };
@@ -1019,6 +1048,16 @@ function showSpeaker(){
     m.onclick=()=>toggleSay(text,m);
     box.append(m);
   }
+  const d=document.createElement("button"); d.type="button"; d.className="vbtn"; d.id="dictBtn";
+  d.title="받아쓰기"; d.setAttribute("aria-label","받아쓰기"); d.innerHTML=ic("pencil");
+  d.onclick=()=>toggleDict(text,d,b);
+  box.append(d);
+  if(TRANS[textKey(text)]){
+    const g=document.createElement("button"); g.type="button"; g.className="vbtn"; g.id="meanBtn";
+    g.title="뜻 보기"; g.setAttribute("aria-label","뜻 보기 (번역)"); g.innerHTML=ic("globe");
+    g.onclick=()=>toggleMean(text,g);
+    box.append(g);
+  }
   work.prepend(box);
 }
 
@@ -1084,7 +1123,7 @@ function compareSay(target,heard){
     const len=hangul(w).length; let ok=0; for(let x=0;x<len;x++) if(hit[k+x]) ok++; k+=len;
     return {w, ok: len===0 || ok/len>=0.75};
   });
-  return {score,words};
+  return {score,words,hit,T,H};
 }
 function showSay(target,heard){
   const {score,words}=compareSay(target,heard);
@@ -1097,6 +1136,66 @@ function showSay(target,heard){
     <div class="words">${words.map(x=>`<span class="w ${x.ok?"ok":"no"}">${esc(x.w)}</span>`).join(" ")}</div>
     <div class="heard">내가 말한 문장: “${esc(heard)}”</div>`;
   requestAnimationFrame(()=>{ const i=box.querySelector(".bar i"); if(i) i.style.width=score+"%"; });
+}
+
+/* ===================== 받아쓰기 ===================== */
+function toggleDict(target,btn,spk){
+  const work=$("#work"); let el=$("#dict");
+  if(el){ el.remove(); work.classList.remove("dictating"); btn.classList.remove("on"); return; }
+  stopSay(); const sb=$("#say"); if(sb) sb.remove();
+  el=document.createElement("div"); el.className="panel2 dict"; el.id="dict";
+  el.innerHTML=`<div class="ph">${ic("pencil")} 받아쓰기 <span class="sub">— 문장을 듣고 그대로 써 보세요</span></div>
+    <textarea id="dictIn" placeholder="여기에 들은 문장을 쓰세요" autocomplete="off" autocorrect="off" spellcheck="false" lang="ko"></textarea>
+    <div class="row"><button type="button" id="dictPlay">${ic("speaker")} 다시 듣기</button><button type="button" class="pri" id="dictGo">채점하기</button></div>
+    <div class="dres" id="dictRes"></div>`;
+  work.appendChild(el); work.classList.add("dictating"); btn.classList.add("on");
+  const inp=$("#dictIn");
+  $("#dictPlay").onclick=()=>{ stopSpeak(); speak(target,spk); inp.focus(); };
+  $("#dictGo").onclick=()=>gradeDict(target);
+  inp.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){ e.preventDefault(); gradeDict(target); } });
+  stopSpeak(); speak(target,spk); setTimeout(()=>inp.focus(),50);
+}
+function gradeDict(target){
+  const typed=$("#dictIn").value.trim();
+  if(!typed){ toast("먼저 들은 문장을 써 보세요."); return; }
+  const {score,hit}=compareSay(target,typed);
+  const esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  let k=0, html="";
+  for(const ch of target){
+    if(/[가-힣a-zA-Z0-9]/.test(ch)){ html+=`<span class="${hit[k]?"o":"x"}">${esc(ch)}</span>`; k++; }
+    else html+=esc(ch);
+  }
+  // 띄어쓰기 확인: 글자가 다 맞았을 때 공백 위치 비교
+  const sp=t=>t.replace(/[^가-힣a-zA-Z0-9 ]/g,"").replace(/\s+/g," ").trim();
+  const spacingOff = score===100 && sp(target)!==sp(typed);
+  const cls=score>=85?"":score>=60?"mid":"low";
+  const msg=score===100?(spacingOff?"글자는 모두 맞았어요! 띄어쓰기만 다시 봐요.":"완벽해요! 한 글자도 안 틀렸어요 🎉"):score>=85?"아주 좋아요! 빨간 글자만 확인해 봐요.":score>=60?"좋아요! 한 번 더 듣고 고쳐 써 봐요.":"다시 들어 보고 천천히 써 봐요.";
+  $("#dictRes").innerHTML=`<div class="dtop"><div class="dscore ${cls}">${score}<span>점</span></div><div class="dmsg">${msg}</div></div>
+    <div class="chars">${html}</div>
+    <div class="dnote">내가 쓴 문장: “${esc(typed)}”${spacingOff?` · 띄어쓰기: 정답은 “${esc(sp(target))}”`:""}</div>`;
+  $("#work").classList.remove("dictating");
+}
+
+/* ===================== 뜻 보기 (번역) ===================== */
+// 정답 문장 50개의 뜻을 미리 번역해 둠 (영어·중국어·베트남어·일본어)
+const TRANS={"3fdabb5a": ["I read books at the library.", "我在图书馆看书。", "Tôi đọc sách ở thư viện.", "私は図書館で本を読みます。"], "3d6e1b40": ["At the library, I read books.", "在图书馆，我看书。", "Ở thư viện, tôi đọc sách.", "図書館で私は本を読みます。"], "78de9718": ["Minsu drinks coffee in the morning.", "民秀早上喝咖啡。", "Anh Minsu uống cà phê vào buổi sáng.", "ミンスさんは朝、コーヒーを飲みます。"], "af9a8514": ["In the morning, Minsu drinks coffee.", "早上，民秀喝咖啡。", "Vào buổi sáng, anh Minsu uống cà phê.", "朝、ミンスさんはコーヒーを飲みます。"], "910c010a": ["We watched a movie with a friend on the weekend.", "我们周末和朋友一起看了电影。", "Cuối tuần chúng tôi đã xem phim với bạn.", "私たちは週末に友達と映画を見ました。"], "890aed86": ["On the weekend, we watched a movie with a friend.", "周末，我们和朋友一起看了电影。", "Vào cuối tuần, chúng tôi đã xem phim với bạn.", "週末に私たちは友達と映画を見ました。"], "9f41e4e6": ["We watched a movie with a friend on the weekend.", "我们和朋友周末一起看了电影。", "Chúng tôi đã cùng bạn xem phim vào cuối tuần.", "私たちは友達と週末に映画を見ました。"], "d515ff9c": ["I like spicy food.", "我喜欢吃辣的食物。", "Tôi thích đồ ăn cay.", "私は辛い食べ物が好きです。"], "141a4087": ["My younger sibling plays with the puppy in the park.", "弟弟在公园里和小狗玩。", "Em tôi chơi với cún con ở công viên.", "弟（妹）が公園で子犬と遊びます。"], "ecbf028b": ["In the park, my younger sibling plays with the puppy.", "在公园里，弟弟和小狗玩。", "Ở công viên, em tôi chơi với cún con.", "公園で弟（妹）が子犬と遊びます。"], "8c126633": ["My younger sibling plays with the puppy in the park.", "弟弟和小狗在公园里玩。", "Em tôi cùng cún con chơi ở công viên.", "弟（妹）が子犬と公園で遊びます。"], "63472922": ["My mother is making delicious kimchi stew in the kitchen.", "妈妈在厨房里做好吃的泡菜汤。", "Mẹ đang nấu món canh kimchi ngon trong bếp.", "母が台所でおいしいキムチチゲを作っています。"], "13a3341a": ["In the kitchen, my mother is making delicious kimchi stew.", "在厨房里，妈妈做好吃的泡菜汤。", "Trong bếp, mẹ đang nấu món canh kimchi ngon.", "台所で母がおいしいキムチチゲを作っています。"], "3af74bcf": ["I eat a meal at the restaurant.", "我在饭店吃饭。", "Tôi ăn cơm ở nhà hàng.", "私は食堂でご飯を食べます。"], "e117cbe5": ["At the restaurant, I eat a meal.", "在饭店，我吃饭。", "Ở nhà hàng, tôi ăn cơm.", "食堂で私はご飯を食べます。"], "183680ab": ["Yesterday I met a friend.", "昨天我见了朋友。", "Hôm qua tôi đã gặp bạn.", "昨日、私は友達に会いました。"], "a6afa5f5": ["I met a friend yesterday.", "我昨天见了朋友。", "Tôi đã gặp bạn hôm qua.", "私は昨日、友達に会いました。"], "3762dd02": ["My younger sibling is eating an apple.", "我弟弟在吃苹果。", "Em tôi đang ăn táo.", "私の弟（妹）がりんごを食べます。"], "803332f5": ["Tomorrow I will go to Busan.", "明天我要去釜山。", "Ngày mai tôi sẽ đi Busan.", "明日、私は釜山に行くつもりです。"], "65ce666f": ["I will go to Busan tomorrow.", "我明天要去釜山。", "Tôi sẽ đi Busan vào ngày mai.", "私は明日、釜山に行くつもりです。"], "43ce228c": ["Yesterday I watched a movie.", "昨天我看了电影。", "Hôm qua tôi đã xem phim.", "昨日、私は映画を見ました。"], "a35e3ca4": ["Tomorrow we will go to the sea.", "明天我们要去海边。", "Ngày mai chúng tôi sẽ đi biển.", "明日、私たちは海に行くつもりです。"], "c34d7d82": ["My grandmother came to our house.", "奶奶来我们家了。", "Bà đã đến nhà chúng tôi.", "祖母が私たちの家にいらっしゃいました。"], "0815ca41": ["Teacher, what is your name?", "老师，您叫什么名字？", "Thưa thầy/cô, tên của thầy/cô là gì ạ?", "先生、お名前は何ですか。"], "2c52a0d4": ["I gave a present to my teacher.", "我给老师送了礼物。", "Tôi đã tặng quà cho thầy/cô giáo.", "私は先生にプレゼントを差し上げました。"], "a97e1576": ["I study at the library.", "我在图书馆学习。", "Tôi học ở thư viện.", "私は図書館で勉強します。"], "89244624": ["I wrote a letter to my friend.", "我给朋友写了信。", "Tôi đã viết thư cho bạn.", "私は友達に手紙を書きました。"], "9c71e80b": ["The weather is really nice today.", "今天天气真好。", "Hôm nay thời tiết thật đẹp.", "今日は本当にいい天気です。"], "012aec59": ["I can't swim at all.", "我完全不会游泳。", "Tôi hoàn toàn không biết bơi.", "私は全然泳げません。"], "f58c6f49": ["I was late today. That's because I overslept.", "我今天迟到了。因为我睡过头了。", "Hôm nay tôi đến muộn. Vì tôi đã ngủ quên.", "今日は遅刻しました。なぜなら寝坊したからです。"], "a6bb1941": ["It rained a lot. But the soccer game went on.", "下了很大的雨。但是足球比赛继续进行了。", "Trời mưa rất to. Nhưng trận bóng đá vẫn tiếp tục.", "雨がたくさん降りました。でも、サッカーの試合は続けました。"], "e95e8e18": ["I woke up late in the morning. So I was late for class.", "我早上起晚了。所以上课迟到了。", "Sáng nay tôi dậy muộn. Vì vậy tôi đã đến lớp muộn.", "朝、遅く起きました。それで授業に遅れました。"], "4b588b6d": ["Minsu likes soccer. And he also likes baseball.", "民秀喜欢足球。而且也喜欢棒球。", "Anh Minsu thích bóng đá. Và anh ấy cũng thích bóng chày.", "ミンスさんはサッカーが好きです。そして野球も好きです。"], "b2fb218e": ["I brought an umbrella today. That's because they said it would rain in the afternoon.", "我今天带了雨伞。因为听说下午会下雨。", "Hôm nay tôi mang theo ô. Vì nghe nói buổi chiều trời sẽ mưa.", "今日は傘を持ってきました。なぜなら午後に雨が降ると言っていたからです。"], "e8554f87": ["This bag is very pretty. However, it's too expensive, so I can't buy it.", "这个包很漂亮。但是太贵了，买不起。", "Cái túi này rất đẹp. Tuy nhiên nó quá đắt nên tôi không thể mua.", "このかばんはとてもきれいです。しかし、高すぎて買えません。"], "fae51a91": ["Korea has a lot of delicious food. For example, there are kimchi stew, bulgogi, and bibimbap.", "韩国有很多好吃的食物。比如有泡菜汤、烤肉和拌饭。", "Hàn Quốc có nhiều món ăn ngon. Ví dụ như canh kimchi, bulgogi và bibimbap.", "韓国にはおいしい食べ物がたくさんあります。例えば、キムチチゲ、プルコギ、ビビンバがあります。"], "394591f7": ["I studied hard for the exam. But I didn't do well on it.", "我努力准备了考试。但是没考好。", "Tôi đã ôn thi rất chăm chỉ. Nhưng tôi đã làm bài không tốt.", "試験勉強を一生懸命しました。でも、試験はうまくいきませんでした。"], "f01500f8": ["It snowed a lot last night. So the roads were slippery this morning.", "昨晚下了很大的雪。所以今天早上路很滑。", "Tối qua tuyết rơi nhiều. Vì vậy sáng nay đường rất trơn.", "昨夜、雪がたくさん降りました。それで今朝は道が滑りやすかったです。"], "d7a4e49c": ["I like gimbap. And I also like tteokbokki.", "我喜欢紫菜包饭。而且也喜欢炒年糕。", "Tôi thích kimbap. Và tôi cũng thích tteokbokki.", "私はキンパが好きです。そしてトッポッキも好きです。"], "a5035610": ["I didn't have an umbrella today. But suddenly it started raining hard.", "我今天没带雨伞。可是突然下起了大雨。", "Hôm nay tôi không có ô. Thế mà đột nhiên trời mưa rất to.", "今日は傘がありませんでした。ところが、急に雨がたくさん降りました。"], "ff57dfb7": ["Hello. I'm Maria. I'm from Spain. I'm studying Korean in Seoul now. Nice to meet you.", "你好！我是玛丽亚。我来自西班牙。现在在首尔学习韩语。很高兴认识你。", "Xin chào. Tôi là Maria. Tôi đến từ Tây Ban Nha. Bây giờ tôi đang học tiếng Hàn ở Seoul. Rất vui được gặp bạn.", "こんにちは。私はマリアです。スペインから来ました。今、ソウルで韓国語を勉強しています。はじめまして。"], "04f23b3f": ["I get up at 7 a.m. First, I wash my face and have breakfast. Then I take the subway to school. When class is over, I have lunch with a friend.", "我早上七点起床。先洗脸，然后吃早饭。接着坐地铁去学校。下课以后，和朋友一起吃午饭。", "Tôi thức dậy lúc 7 giờ sáng. Trước tiên tôi rửa mặt và ăn sáng. Sau đó tôi đi tàu điện ngầm đến trường. Tan học, tôi ăn trưa với bạn.", "私は朝7時に起きます。まず顔を洗って朝ご飯を食べます。その次に地下鉄に乗って学校に行きます。授業が終わったら友達と昼ご飯を食べます。"], "f47ef934": ["Disposable products are convenient to use. But they create a lot of trash. This trash pollutes the environment. So we should use fewer disposable products.", "一次性用品用起来很方便。但是会产生很多垃圾。这些垃圾会污染环境。所以我们应该减少使用一次性用品。", "Đồ dùng một lần rất tiện lợi. Nhưng chúng tạo ra nhiều rác. Rác này làm ô nhiễm môi trường. Vì vậy chúng ta nên giảm dùng đồ dùng một lần.", "使い捨て用品は使うのに便利です。しかし、ごみがたくさん出ます。このごみは環境を汚染します。それで使い捨て用品を減らさなければなりません。"], "fa18c4d2": ["There are many places to see in Seoul. First, at Gyeongbokgung you can see an old Korean royal palace. And you can go shopping in Myeongdong. Finally, you can see Seoul's night view from Namsan Tower.", "首尔有很多值得参观的地方。首先，在景福宫可以看到韩国古代的宫殿。然后，可以在明洞购物。最后，可以在南山塔欣赏首尔的夜景。", "Seoul có nhiều nơi để tham quan. Đầu tiên, ở Gyeongbokgung bạn có thể xem cung điện cổ của Hàn Quốc. Và bạn có thể mua sắm ở Myeongdong. Cuối cùng, bạn có thể ngắm cảnh đêm Seoul từ tháp Namsan.", "ソウルには見物する所がたくさんあります。まず、景福宮で韓国の昔の宮殿を見ることができます。そして明洞でショッピングができます。最後に南山タワーでソウルの夜景を見ることができます。"], "922b614c": ["Cooking ramyeon is simple. First, put water in a pot and boil it. When the water boils, add the noodles and the soup powder. Turn off the heat after 4 minutes and it's done.", "煮拉面的方法很简单。先在锅里放水烧开。水开了以后，放入面和调料。四分钟后关火就做好了。", "Cách nấu mì ramyeon rất đơn giản. Trước tiên cho nước vào nồi và đun sôi. Khi nước sôi, cho mì và gói gia vị vào. Sau 4 phút tắt bếp là xong.", "ラーメンの作り方は簡単です。まず鍋に水を入れて沸かします。お湯が沸いたら麺とスープを入れます。4分後に火を止めたら完成です。"], "2dafa869": ["There are many convenient places in my neighborhood. There is a big supermarket in front of my house. And the subway station is close, too.", "我们小区有很多方便的地方。家门口有一个大超市。而且地铁站也很近。", "Khu phố của tôi có nhiều nơi tiện lợi. Trước nhà có một siêu thị lớn. Và ga tàu điện ngầm cũng gần.", "私の町には便利な所がたくさんあります。家の前に大きなスーパーがあります。そして地下鉄の駅も近いです。"], "987fc343": ["Spring in Korea is beautiful. In March, the weather gets warm. In April, cherry blossoms bloom everywhere.", "韩国的春天很美。到了三月，天气变暖和了。四月到处都开满了樱花。", "Mùa xuân ở Hàn Quốc rất đẹp. Đến tháng 3, thời tiết trở nên ấm áp. Vào tháng 4, hoa anh đào nở khắp nơi.", "韓国の春は美しいです。3月になると暖かくなります。4月にはあちこちで桜が咲きます。"], "26703727": ["Exercise is good for your health. Your body gets stronger and you don't get sick easily. You can also reduce stress.", "运动对健康有好处。身体会变得结实，不容易生病。而且还可以减轻压力。", "Tập thể dục rất tốt cho sức khỏe. Cơ thể khỏe mạnh hơn và ít bị bệnh. Ngoài ra còn có thể giảm căng thẳng.", "運動をすると健康にいいです。体が丈夫になって、病気にかかりにくくなります。また、ストレスも減らせます。"], "fe7551a9": ["Korean food comes in many kinds. There are many side dishes eaten with rice. There are also many kinds of soups and stews. There are snacks like rice cakes and hangwa, too.", "韩国菜的种类非常多。有很多配米饭吃的小菜。汤和炖菜也有很多种。还有年糕、韩果这样的点心。", "Món ăn Hàn Quốc có rất nhiều loại. Có nhiều món ăn kèm dùng với cơm. Canh và món hầm cũng có nhiều loại. Còn có đồ ăn vặt như bánh gạo tteok và hangwa.", "韓国料理は種類がとても多いです。ご飯と一緒に食べるおかずがたくさんあります。スープやチゲもいろいろあります。餅や韓菓のようなおやつもあります。"], "831449bb": ["To get good at Korean, it's best to study in different ways. Watching Korean dramas improves your listening. Talking with Korean friends lets you practice speaking. Reading Korean books helps you learn many new words.", "想学好韩语，最好用多种方法学习。看韩剧可以提高听力。和韩国朋友聊天可以练习口语。读韩语书可以学到很多新单词。", "Để giỏi tiếng Hàn, nên học bằng nhiều cách. Xem phim truyền hình Hàn Quốc giúp kỹ năng nghe tiến bộ. Nói chuyện với bạn Hàn giúp luyện nói. Đọc sách tiếng Hàn giúp học được nhiều từ mới.", "韓国語が上手になるには、いろいろな方法で勉強するのがいいです。韓国のドラマを見ると聞き取りの力が伸びます。韓国人の友達と話すと話す練習ができます。韓国語の本を読むと新しい単語をたくさん覚えられます。"]};
+const LANGS=[["en","English"],["zh","中文"],["vi","Tiếng Việt"],["ja","日本語"]];
+let meanLang=(()=>{ try{ return localStorage.getItem("malit-lang")||"en"; }catch(e){ return "en"; } })();
+function toggleMean(target,btn){
+  let el=$("#mean");
+  if(el){ el.remove(); btn.classList.remove("on"); return; }
+  el=document.createElement("div"); el.className="panel2 mean"; el.id="mean";
+  $("#work").appendChild(el); btn.classList.add("on");
+  const tr=TRANS[textKey(target)];
+  const paint=()=>{
+    const i=Math.max(0,LANGS.findIndex(l=>l[0]===meanLang));
+    el.innerHTML=`<div class="ph">${ic("globe")} 뜻 보기</div>
+      <div class="langs">${LANGS.map(([c,n])=>`<button type="button" data-l="${c}" class="${c===LANGS[i][0]?"on":""}" lang="${c}">${n}</button>`).join("")}</div>
+      <div class="txt" lang="${LANGS[i][0]}"></div>`;
+    el.querySelector(".txt").textContent=tr[i];
+    el.querySelectorAll(".langs button").forEach(b=>b.onclick=()=>{ meanLang=b.dataset.l; try{localStorage.setItem("malit-lang",meanLang);}catch(e){} paint(); });
+  };
+  paint();
 }
 
 /* ===================== 결과 ===================== */
