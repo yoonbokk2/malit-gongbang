@@ -139,8 +139,32 @@ nav button:hover{color:var(--ink)}
 
 .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 #work{position:relative}
-#work>.label:first-child{padding-right:44px}
-.speak{position:absolute;top:-4px;right:0;width:36px;height:36px;border-radius:50%;background:var(--c-bg);color:var(--c);display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--c);cursor:pointer;animation:pop .25s;transition:transform .1s,filter .15s;z-index:2}
+#work>.vtools+.label{padding-right:150px}
+.vtools{position:absolute;top:-4px;right:0;display:flex;gap:6px;align-items:center;z-index:2;animation:pop .25s}
+.vrate{height:28px;padding:0 9px;border-radius:99px;border:1.5px solid var(--line);background:#fff;color:var(--sub);font-weight:800;font-size:12px;cursor:pointer;font-family:inherit;transition:all .15s}
+.vrate.slow{border-color:var(--c);color:var(--c);background:var(--c-bg)}
+.mic{width:36px;height:36px;border-radius:50%;background:#fff;color:var(--c);display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--c);cursor:pointer;transition:transform .1s;position:relative}
+.mic:active{transform:scale(.92)}
+.mic .ico-svg{width:18px;height:18px}
+.mic.rec{background:var(--red);border-color:var(--red);color:#fff}
+.mic.rec::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--red);animation:ring 1.2s ease-out infinite}
+@keyframes ring{from{opacity:.8;transform:scale(.85)}to{opacity:0;transform:scale(1.35)}}
+.say{margin-top:16px;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;animation:pop .25s}
+.say .top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.say .score{font-size:26px;font-weight:900;line-height:1;color:var(--c);min-width:64px}
+.say .score.mid{color:#d48a00}.say .score.low{color:var(--red)}
+.say .msg{font-weight:700;font-size:14px;color:var(--ink)}
+.say .bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px}
+.say .bar i{display:block;height:100%;background:currentColor;border-radius:99px;transition:width .6s}
+.say .words{font-size:17px;line-height:1.9}
+.say .w{padding:1px 3px;border-radius:5px}
+.say .w.ok{color:#11643a}
+.say .w.no{color:#c02626;background:var(--red-bg);text-decoration:underline wavy rgba(236,80,80,.6);text-underline-offset:4px}
+.say .heard{font-size:13px;color:var(--mute);margin-top:8px}
+.say .live{font-size:15px;color:var(--sub);display:flex;gap:8px;align-items:center}
+.say .live .dotrec{width:9px;height:9px;border-radius:50%;background:var(--red);animation:wave 1s infinite;flex:none}
+@media (max-width:560px){#work>.vtools+.label{padding-right:0}.vtools{position:static;justify-content:flex-end;margin:-6px 0 8px}}
+.speak{position:relative;width:36px;height:36px;border-radius:50%;background:var(--c-bg);color:var(--c);display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--c);cursor:pointer;transition:transform .1s,filter .15s}
 .speak:hover{filter:brightness(.95)}
 .speak:active{transform:scale(.92)}
 .speak .ico-svg{width:19px;height:19px}
@@ -449,6 +473,7 @@ const IC={
   bridge:'<path d="M3 17c3-7 15-7 18 0"/><path d="M3 17h18M8 13v4M12 11.5V17M16 13v4"/>',
   list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5"/>',
   cursor:'<path d="M5 3l14 7-6.5 2L10 19z"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/>',
   speaker:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a7.5 7.5 0 0 1 0 11"/>'
 };
 const ic=n=>`<svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
@@ -624,7 +649,7 @@ function renderQ(){
     <p class="note">${w.std}</p>
   </div>`;
   setColor(app.firstElementChild,w.color);
-  stopSpeak();
+  stopSpeak(); stopSay();
   $("#back").onclick=()=>ask("공방을 나갈까요?","지금까지 푼 문제는 기록에 남아요.","나가기",home);
   $("#hintBtn").onclick=showHint;
   RENDER[ws](item);
@@ -677,7 +702,7 @@ function check(){
   }
   run.firstTry=false;
 }
-function next(){ stopSpeak(); if(run.pos<run.list.length-1){ run.pos++; renderQ(); } else result(); }
+function next(){ stopSpeak(); stopSay(); if(run.pos<run.list.length-1){ run.pos++; renderQ(); } else result(); }
 
 const RENDER={}, CHECK={}, SOLVED={}, REVEAL={};
 
@@ -946,10 +971,13 @@ function stopSpeak(){ if(curAudio){ const a=curAudio; curAudio=null; a.pause(); 
 // 미리 만든 자연스러운 음성 파일(audio/<해시>.mp3)이 있으면 그걸 틀고, 없으면 브라우저 음성으로 읽어요.
 function textKey(t){ let h=0x811c9dc5; for(const b of new TextEncoder().encode(t)){ h^=b; h=Math.imul(h,0x01000193)>>>0; } return h.toString(16).padStart(8,"0"); }
 let curAudio=null;
+let voiceRate=(()=>{ try{ return localStorage.getItem("malit-rate")==="0.75"?0.75:1; }catch(e){ return 1; } })();
 function speak(text,btn){
+  stopSay();
   if(curAudio){ stopSpeak(); return; }
   if(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending)){ stopSpeak(); return; }
   const a=new Audio(`audio/${textKey(text)}.mp3`);
+  a.playbackRate=voiceRate; a.preservesPitch=true;
   curAudio=a; btn.classList.add("on");
   const done=()=>{ if(curAudio===a) curAudio=null; btn.classList.remove("on"); };
   a.onended=done;
@@ -960,7 +988,7 @@ function ttsSpeak(text,btn){
   if(!("speechSynthesis" in window)){ toast("이 브라우저는 음성 듣기를 지원하지 않아요."); return; }
   pickVoice();
   const u=new SpeechSynthesisUtterance(text);
-  u.lang="ko-KR"; u.rate=1; u.pitch=1;
+  u.lang="ko-KR"; u.rate=voiceRate; u.pitch=1;
   if(koVoice) u.voice=koVoice;
   else if(speechSynthesis.getVoices().length) toast("기기에 한국어 음성이 없으면 발음이 어색할 수 있어요.");
   u.onstart=()=>btn.classList.add("on");
@@ -969,14 +997,106 @@ function ttsSpeak(text,btn){
   speechSynthesis.speak(u);
 }
 function showSpeaker(){
-  const work=$("#work"); if(!work||$("#speak")) return;
+  const work=$("#work"); if(!work||$("#vtools")) return;
   const text=answerText(); if(!text) return;
+  const box=document.createElement("div"); box.className="vtools"; box.id="vtools";
+  // 속도 토글
+  const r=document.createElement("button"); r.type="button"; r.className="vrate"+(voiceRate<1?" slow":"");
+  const paintRate=()=>{ r.textContent=voiceRate<1?"0.75×":"1×"; r.classList.toggle("slow",voiceRate<1); r.title=voiceRate<1?"천천히 듣는 중 (누르면 보통 속도)":"보통 속도 (누르면 천천히)"; r.setAttribute("aria-label","음성 속도 "+r.textContent); };
+  paintRate();
+  r.onclick=()=>{ voiceRate=voiceRate<1?1:0.75; try{localStorage.setItem("malit-rate",String(voiceRate));}catch(e){} paintRate(); if(curAudio) curAudio.playbackRate=voiceRate; toast(voiceRate<1?"천천히 들려줄게요 (0.75배)":"보통 속도로 들려줄게요"); };
+  // 스피커
   const b=document.createElement("button");
   b.className="speak"; b.id="speak"; b.type="button";
   b.setAttribute("aria-label","옳은 문장 듣기"); b.title="옳은 문장 듣기";
   b.innerHTML=ic("speaker");
   b.onclick=()=>speak(text,b);
-  work.appendChild(b);
+  box.append(r,b);
+  // 마이크 (따라 말하기) — 음성 인식을 지원하는 브라우저에서만
+  if(SR){
+    const m=document.createElement("button"); m.type="button"; m.className="mic"; m.id="mic";
+    m.title="따라 말하기"; m.setAttribute("aria-label","따라 말하기"); m.innerHTML=ic("mic");
+    m.onclick=()=>toggleSay(text,m);
+    box.append(m);
+  }
+  work.prepend(box);
+}
+
+/* ===================== 따라 말하기 (발음 체크) ===================== */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null;
+const hangul=t=>t.replace(/[^가-힣a-zA-Z0-9]/g,"");
+function sayBox(){
+  let el=$("#say"); if(!el){ el=document.createElement("div"); el.className="say"; el.id="say"; $("#work").appendChild(el); }
+  return el;
+}
+function stopSay(){ if(rec){ const r=rec; rec=null; try{ r.abort(); }catch(e){} } const m=$("#mic"); if(m) m.classList.remove("rec"); }
+function toggleSay(target,btn){
+  if(rec){ rec.stop(); return; }           // 말하는 중에 다시 누르면 끝내고 채점
+  stopSpeak();
+  const r=new SR(); rec=r;
+  r.lang="ko-KR"; r.interimResults=true; r.continuous=true; r.maxAlternatives=3;
+  let finals=[], interim="", silence=null;
+  const box=sayBox();
+  const live=()=>{ box.innerHTML=`<div class="live"><span class="dotrec"></span><span>${(finals.join(" ")+" "+interim).trim()||"듣고 있어요… 문장을 따라 말해 보세요"}</span></div>`; };
+  live();
+  const arm=()=>{ clearTimeout(silence); silence=setTimeout(()=>{ if(rec===r) r.stop(); },1800); };
+  r.onstart=()=>{ btn.classList.add("rec"); clearTimeout(silence); silence=setTimeout(()=>{ if(rec===r) r.stop(); },7000); };
+  r.onresult=e=>{
+    interim="";
+    finals=[];
+    for(let i=0;i<e.results.length;i++){
+      const res=e.results[i];
+      if(res.isFinal){ // 대안 중 정답과 가장 가까운 걸 고름
+        let best=res[0].transcript, bs=-1;
+        for(let k=0;k<res.length;k++){ const sc=compareSay(target,res[k].transcript).score; if(sc>bs){bs=sc;best=res[k].transcript;} }
+        finals.push(best.trim());
+      } else interim+=res[0].transcript;
+    }
+    live(); arm();
+    if(hangul(finals.join("")).length>=hangul(target).length && !interim) r.stop();
+  };
+  r.onerror=e=>{
+    if(e.error==="not-allowed"||e.error==="service-not-allowed") toast("마이크 사용을 허용해 주세요.");
+    else if(e.error==="no-speech") toast("소리가 들리지 않았어요. 다시 눌러 말해 보세요.");
+    else if(e.error==="network") toast("음성 인식에 인터넷 연결이 필요해요.");
+  };
+  r.onend=()=>{
+    clearTimeout(silence); btn.classList.remove("rec");
+    if(rec!==r) return; rec=null;
+    const heard=(finals.join(" ")+" "+interim).trim();
+    if(!heard){ box.remove(); return; }
+    showSay(target,heard);
+  };
+  try{ r.start(); }catch(e){ rec=null; toast("음성 인식을 시작하지 못했어요."); }
+}
+// 정답 문장 글자와 들린 글자를 맞춰 보고(최장 공통 부분열), 단어마다 맞았는지 표시
+function compareSay(target,heard){
+  const T=[...hangul(target)], H=[...hangul(heard)];
+  const n=T.length, m=H.length, dp=Array.from({length:n+1},()=>new Uint16Array(m+1));
+  for(let i=n-1;i>=0;i--) for(let j=m-1;j>=0;j--) dp[i][j]=T[i]===H[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+  const hit=new Array(n).fill(false);
+  for(let i=0,j=0;i<n&&j<m;){ if(T[i]===H[j]){hit[i]=true;i++;j++;} else if(dp[i+1][j]>=dp[i][j+1]) i++; else j++; }
+  const matched=hit.filter(Boolean).length;
+  const score=n?Math.round(100*(2*matched)/(n+m)):0;   // 빠뜨린 말과 덧붙인 말 모두 반영
+  let k=0;
+  const words=target.split(/\s+/).filter(Boolean).map(w=>{
+    const len=hangul(w).length; let ok=0; for(let x=0;x<len;x++) if(hit[k+x]) ok++; k+=len;
+    return {w, ok: len===0 || ok/len>=0.75};
+  });
+  return {score,words};
+}
+function showSay(target,heard){
+  const {score,words}=compareSay(target,heard);
+  const cls=score>=85?"":score>=60?"mid":"low";
+  const msg=score>=95?"완벽해요! 원어민 같아요 🎉":score>=85?"아주 좋아요! 거의 정확해요.":score>=60?"좋아요! 빨간 부분만 다시 연습해 봐요.":"스피커로 다시 들어 보고 도전해 봐요.";
+  const esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const box=sayBox();
+  box.innerHTML=`<div class="top"><div class="score ${cls}">${score}<span style="font-size:14px">점</span></div>
+      <div style="flex:1"><div class="msg">${msg}</div><div class="bar" style="color:${cls==="low"?"var(--red)":cls==="mid"?"#d48a00":"var(--c)"}"><i style="width:0"></i></div></div></div>
+    <div class="words">${words.map(x=>`<span class="w ${x.ok?"ok":"no"}">${esc(x.w)}</span>`).join(" ")}</div>
+    <div class="heard">내가 말한 문장: “${esc(heard)}”</div>`;
+  requestAnimationFrame(()=>{ const i=box.querySelector(".bar i"); if(i) i.style.width=score+"%"; });
 }
 
 /* ===================== 결과 ===================== */
